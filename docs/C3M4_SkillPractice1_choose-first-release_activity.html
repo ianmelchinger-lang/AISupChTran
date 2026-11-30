@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Choose the first visibility release</title>
+<style>
+:root {
+  --navy: #001d6c;
+  --sky: #d0e2ff;
+  --cobalt: #0043c3;
+  --periwinkle: #78a9ff;
+  --mist: #edf5ff;
+  --white: #ffffff;
+  --ok-ink: #0e6027;
+  --ok-bg: #defbe6;
+  --warn-ink: #5f4500;
+  --warn-bg: #fcf4d6;
+  --bad-ink: #a2191f;
+  --bad-bg: #fff1f1;
+  --ink: var(--navy);
+  --page: var(--mist);
+  --paper: var(--white);
+  --accent: var(--cobalt);
+  --accent-soft: var(--sky);
+  --rule: var(--periwinkle);
+  --on-dark: var(--white);
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 17px;
+  line-height: 1.55;
+  font-variant-numeric: tabular-nums;
+}
+main { max-width: 800px; margin: 0 auto; padding: 32px 24px 56px; }
+.panel { background: var(--paper); border: 1px solid var(--rule); border-radius: 12px; padding: 28px; margin-bottom: 18px; }
+.eyebrow { margin: 0 0 6px; font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+h1, h2, h3 { font-weight: 600; line-height: 1.2; margin: 0 0 12px; }
+h1 { font-size: 30px; }
+h2 { font-size: 22px; }
+h3 { font-size: 17px; margin-bottom: 6px; }
+p { margin: 0 0 14px; }
+strong, b { font-weight: 600; }
+.terms { margin: 0 0 18px; padding: 14px 16px; background: var(--page); border-left: 4px solid var(--rule); border-radius: 6px; font-size: 15.5px; }
+.terms dt { font-weight: 600; margin-top: 8px; }
+.terms dt:first-child { margin-top: 0; }
+.terms dd { margin: 0; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+.side { background: var(--page); border: 1.5px solid var(--accent); border-radius: 10px; padding: 12px 14px; }
+.side h3 { margin: 0 0 4px; font-size: 16px; line-height: 1.3; }
+.side p, .side li { font-size: 15px; margin: 0 0 6px; }
+.side ul { margin: 6px 0 0; padding-left: 20px; }
+.side .tag { display: block; font-size: 12.5px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--accent); margin-bottom: 2px; }
+.crit { border-top: 1px solid var(--rule); padding: 16px 0 6px; }
+.crit:first-of-type { border-top: 0; padding-top: 4px; }
+.crit .q { font-size: 15px; margin: 0 0 10px; }
+label.lab { display: block; font-weight: 600; font-size: 15px; margin: 4px 0 4px; }
+select {
+  width: 100%;
+  min-height: 46px;
+  padding: 8px 10px;
+  font: inherit;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1.5px solid var(--accent);
+  border-radius: 10px;
+}
+select:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.btn {
+  appearance: none;
+  border: 1.5px solid var(--accent);
+  border-radius: 10px;
+  background: var(--accent);
+  color: var(--on-dark);
+  font: inherit;
+  font-weight: 600;
+  min-height: 46px;
+  padding: 10px 22px;
+  cursor: pointer;
+}
+.btn:hover { background: var(--navy); border-color: var(--navy); }
+.fbbox:empty { display: none; }
+.fb { border-left: 6px solid var(--rule); border-radius: 6px; padding: 8px 12px; margin: 8px 0; background: var(--page); font-size: 15.5px; }
+.fb[data-state="correct"] { border-color: var(--ok-ink); background: var(--ok-bg); }
+.fb[data-state="near"] { border-color: var(--warn-ink); background: var(--warn-bg); }
+.fb[data-state="wrong"] { border-color: var(--bad-ink); background: var(--bad-bg); }
+.fb .st { display: block; font-size: 12.5px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; }
+.fb[data-state="correct"] .st { color: var(--ok-ink); }
+.fb[data-state="near"] .st { color: var(--warn-ink); }
+.fb[data-state="wrong"] .st { color: var(--bad-ink); }
+.msg { min-height: 1.5em; margin: 10px 0 0; color: var(--bad-ink); font-weight: 600; }
+.row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+.opt { display: flex; align-items: flex-start; gap: 12px; border: 1.5px solid var(--accent); border-radius: 10px; padding: 10px 14px; margin: 0 0 10px; background: var(--paper); cursor: pointer; }
+.opt:focus-within { outline: 3px solid var(--accent); outline-offset: 2px; }
+.opt input { flex: 0 0 auto; width: 20px; height: 20px; margin: 3px 0 0; accent-color: var(--accent); }
+.opt.on { background: var(--accent-soft); }
+fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+legend { padding: 0; font-weight: 600; margin-bottom: 8px; }
+table.tests { width: 100%; border-collapse: collapse; font-size: 15px; margin: 8px 0 12px; }
+table.tests caption { text-align: left; font-weight: 600; padding-bottom: 6px; }
+table.tests th, table.tests td { text-align: left; padding: 8px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+table.tests th { font-size: 12.5px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--accent); border-bottom: 2px solid var(--accent); }
+.pass { font-weight: 600; color: var(--ok-ink); }
+.fail { font-weight: 600; color: var(--bad-ink); }
+.verdict { background: var(--navy); color: var(--on-dark); border-radius: 10px; padding: 16px 18px; }
+.verdict p:last-child { margin-bottom: 0; }
+.footnote { font-size: 14px; margin: 6px 0 0; }
+@media (max-width: 640px) {
+  .pair { grid-template-columns: 1fr; }
+}
+@media (max-width: 480px) {
+  body { font-size: 16px; }
+  main { padding: 16px 16px 40px; }
+  .panel { padding: 20px 16px; }
+  h1 { font-size: 26px; }
+  .btn { width: 100%; }
+  table.tests thead { position: absolute; left: -9999px; }
+  table.tests, table.tests tbody, table.tests tr, table.tests td { display: block; width: 100%; }
+  table.tests tr { border: 1px solid var(--rule); border-radius: 8px; margin: 0 0 10px; padding: 6px 10px; }
+  table.tests td { border: 0; padding: 3px 0; }
+  table.tests td[data-label]::before { content: attr(data-label) ": "; font-weight: 600; color: var(--accent); }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+</style>
+</head>
+<body>
+<main>
+  <div class="panel">
+    <p class="eyebrow">Skill practice</p>
+    <h1>Choose the first visibility release</h1>
+    <p>Two visibility proposals compete for the first release. A release pays only when its signal reaches a named owner while an action is still open and the team records what happened. That makes the order a question about decisions, so a bigger benefit ceiling does not settle it. Rule each of six criteria for both proposals, then make the call.</p>
+
+    <dl class="terms">
+      <dt>Visibility release</dt><dd>A scoped go-live that puts a signal in front of a named decision owner.</dd>
+      <dt>Decision loop</dt><dd>Signal, owner, action, recorded outcome. The loop closes when the signal reaches the owner while an action is still open, and the team records what happened.</dd>
+      <dt>Bounded scope</dt><dd>The suppliers, lanes, or locations whose records already reconcile, meaning they match the orders and receipts they describe.</dd>
+      <dt>Ceiling</dt><dd>The most a benefit could be before evidence narrows it.</dd>
+      <dt>Recorded disposition</dt><dd>What happened to an alert: acted on, too late, false, or non-actionable.</dd>
+    </dl>
+
+    <h2>The two proposals</h2>
+    <div class="pair">
+      <div class="side">
+        <span class="tag">Inbound supplier visibility · USD 1.1M</span>
+        <h3>First scope as proposed</h3>
+        <ul>
+          <li>The ocean lane of the single-source trigger-sprayer supplier into the Columbus plant, plus ship notices from three suppliers: the primary and secondary surfactant suppliers and the botanical-oils supplier.</li>
+          <li>Decisions: purchase quantity and timing each week (the buyer); transport mode and expedite each day (the transportation planner).</li>
+          <li>Ceiling: about USD 1.9M a year, shown event by event.</li>
+        </ul>
+      </div>
+      <div class="side">
+        <span class="tag">Network inventory visibility · USD 3.8M</span>
+        <h3>Scope as proposed</h3>
+        <ul>
+          <li>One view across six distribution centers and the e-commerce fulfillment center.</li>
+          <li>Decisions: order promising, per order (the customer service and order management manager); deployment across locations, daily and weekly.</li>
+          <li>Ceiling: about USD 8.2M a year, pending what became of orders that were cut.</li>
+        </ul>
+      </div>
+    </div>
+    <p class="footnote">Both ceilings come from the benefit review already completed. The ceiling is not a forecast.</p>
+  </div>
+
+  <div class="panel">
+    <h2>Rule each criterion</h2>
+    <p>For each row, choose which proposal the evidence favors, or choose that it does not separate them.</p>
+    <div id="crits"></div>
+  </div>
+
+  <div class="panel">
+    <h2>Make the call</h2>
+    <div class="crit">
+      <label class="lab" for="sel-call">Which release goes first, and at what scope?</label>
+      <select id="sel-call"></select>
+      <div class="fbbox" id="fb-call" aria-live="polite"></div>
+    </div>
+    <div class="crit">
+      <label class="lab" for="sel-exp">What lets the first release add a supplier?</label>
+      <select id="sel-exp"></select>
+      <div class="fbbox" id="fb-exp" aria-live="polite"></div>
+    </div>
+
+    <p class="msg" id="msg" role="alert"></p>
+    <div class="row"><button type="button" class="btn" id="check">Check my rulings</button></div>
+    <div id="summary" aria-live="polite"></div>
+  </div>
+
+  <div class="panel" id="second" hidden>
+    <h2>Move one fact and run the tests again</h2>
+    <p>The call rests on three tests. The owner can act inside the window. The records reconcile for the proposed scope. The scope is small enough to pilot this quarter. A release goes first only if it passes all three. Change what the inbound records do, and read what happens to the call. Nothing here is scored.</p>
+    <fieldset>
+      <legend>The trigger-sprayer lane's events and the three suppliers' ship notices…</legend>
+      <label class="opt on" for="m-yes"><input type="radio" name="match" id="m-yes" value="yes" checked><span>match purchase-order lines and receipts, as supplied.</span></label>
+      <label class="opt" for="m-no"><input type="radio" name="match" id="m-no" value="no"><span>do not match purchase-order lines and receipts.</span></label>
+    </fieldset>
+    <table class="tests" id="tests">
+      <caption>The three tests, by proposal</caption>
+      <thead><tr><th scope="col">Test</th><th scope="col">Inbound, first scope</th><th scope="col">Network, all locations</th></tr></thead>
+      <tbody id="tests-body"></tbody>
+    </table>
+    <div class="verdict" id="verdict" aria-live="polite"></div>
+    <p class="footnote">The network records fail the second test in both cases. The warehouse systems define available stock differently, and that stays unreconciled.</p>
+  </div>
+
+  <p class="footnote">The company, roles, and situation in this exercise are fictional case material.</p>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  function byId(id) { return document.getElementById(id); }
+
+  var CHOICES = [['', 'Choose'], ['inb', 'Favors inbound'], ['net', 'Favors network'], ['sep', 'Does not separate them']];
+
+  // Each criterion: evidence for each side, the accepted rulings, and feedback for each possible answer.
+  var CRITS = [
+    { id: 'k1', title: 'Value the release can show',
+      q: 'Which proposal can show more value from its own records?',
+      inb: 'At most about USD 1.9M a year. Each avoided expedite can show a signal that came before the decision, and a feasible pull-forward.',
+      net: 'At most about USD 8.2M a year. It counts avoided stockouts, but the order system records cuts, not whether the demand was lost, bought later, or substituted.',
+      ok: { sep: 'Correct. The network ceiling is larger but rests on cut orders whose fate nobody records. The inbound ceiling is smaller, and each avoided expedite can be shown. Each has a different limit, so neither separates.' },
+      fb: {
+        net: ['wrong', 'The network ceiling is larger, but a ceiling is not value shown. The company does not record whether a cut order was lost, bought later, or substituted. First move: ask what each ceiling would need recorded before anyone could show it.'],
+        inb: ['near', 'The structure is right: inbound value is the easier to prove. One element is out of place: its ceiling is also the smaller one. Proof and size pull in opposite directions, so neither proposal separates.']
+      } },
+    { id: 'k2', title: 'Action inside the decision window',
+      q: 'Where can the owner act on the signal while the action is still open?',
+      inb: 'The buyer sets purchase timing each week and can pull a purchase order forward or part-expedite before the shipment reaches port. The transportation planner picks the transport mode each day.',
+      net: 'Order management promises per order, within days. At the legacy distribution centers, the figure it would promise from counts stock on quality hold as available.',
+      ok: { inb: 'Correct. The inbound owner can act before port on a signal that is true. The network owner has a window too, but would act on a figure that overstates what is usable.' },
+      fb: {
+        net: ['wrong', 'A window is open for both owners, but an action is feasible only if the signal is usable. First move: ask what the order management manager would see at a legacy center, and whether it matches what the warehouse can ship.'],
+        sep: ['near', 'The structure is right: both owners have a window. One element is out of place: at the legacy centers the network owner would act on a figure that counts held stock as available, so the action is open but wrong.']
+      } },
+    { id: 'k3', title: 'Data readiness for the proposed scope',
+      q: 'Whose records already reconcile at the scope proposed?',
+      inb: 'The lane’s forwarder events and the three suppliers’ ship notices already match purchase-order lines and receipts, with no status-code work.',
+      net: 'The legacy warehouse system has nine status codes and the newer one has fourteen, and “available” means different things in the two. The data platform has landed 40% of its priority sources and has not reconciled the codes.',
+      ok: { inb: 'Correct. Bounded inbound events match the orders and receipts they describe. The network view fails on status codes.' },
+      fb: {
+        net: ['wrong', 'The network view reads every location’s status codes, and those do not mean the same thing. First move: ask whether a figure from the legacy system and a figure from the newer one count the same stock.'],
+        sep: ['wrong', 'Readiness differs sharply here. First move: for each proposal, ask whether its records already match the orders and receipts they describe at the scope proposed.']
+      } },
+    { id: 'k4', title: 'A bounded pilot',
+      q: 'Which proposal has a slice small enough to pilot this quarter?',
+      inb: 'One lane into one plant, plus three senders, is small enough to pilot and to read.',
+      net: 'Promising draws on every location’s figures, so there is no small slice that gives a network view.',
+      ok: { inb: 'Correct. One lane into one plant can be piloted. Network promising spans every location.' },
+      fb: {
+        net: ['wrong', 'A network view needs all of its locations to agree before the main decision can run. First move: ask which part of the proposal could be switched on alone and still carry its decision.'],
+        sep: ['wrong', 'Scope differs sharply here. First move: ask which part of each proposal could be switched on alone and still carry its decision.']
+      } },
+    { id: 'k5', title: 'Partner dependency',
+      q: 'Which proposal depends less on outside parties to supply data?',
+      inb: 'It needs forwarders to send milestone events and suppliers to send ship notices. Only 11 of the 36 strategic suppliers send notices today.',
+      net: 'Every source is a company system: the order system, both warehouse systems, and the e-commerce platform.',
+      ok: {
+        net: 'Correct. Network sources are all internal. Inbound needs forwarders and suppliers to send events.',
+        sep: 'Accepted. The lean is toward network, whose sources are internal. Some weigh it as even because the first inbound scope needs only one forwarder and three senders, not all 36.'
+      },
+      fb: {
+        inb: ['wrong', 'Inbound is the one that needs outside parties. First move: list who must supply each signal’s data, and mark each as inside or outside the company.']
+      } },
+    { id: 'k6', title: 'What the pilot would teach',
+      q: 'Which pilot would teach the team more about whether an earlier signal changes a decision?',
+      inb: 'A pilot tests whether event definitions hold, whether a predicted arrival is useful before the cutoff, and who owns an exception.',
+      net: 'The open question is what “available” means across the two warehouse systems. Reconciling the codes answers it. A go-live would only show the figures disagree.',
+      ok: { inb: 'Correct. The inbound pilot tests how people act on a usable signal. The network’s open question is the meaning of its own data, which data work answers sooner.' },
+      fb: {
+        net: ['wrong', 'A pilot teaches most where the signal is usable and the open question is how people act on it. First move: for each proposal, name the main open question, and ask whether a go-live or data work would answer it sooner.'],
+        sep: ['near', 'The structure is right: both pilots would teach something. One element is out of place: the network’s main open question is what its status codes mean, and reconciling them answers that sooner than a go-live.']
+      } }
+  ];
+
+  var CALLS = [
+    { v: 'a', t: 'Network first, because its ceiling is larger.', r: ['wrong', 'The size of a ceiling does not set the order. A larger ceiling that cannot be attributed does not outrank a loop that can run. First move: for each proposal, write the decision, its owner, the last moment to act, and the smallest scope where the records reconcile.'] },
+    { v: 'b', t: 'Both in the first half, in parallel.', r: ['wrong', 'The network release would run on figures that count held stock as available at some locations and not at others, so its first results would not show what the signal changed. First move: ask which release’s records reconcile today.'] },
+    { v: 'd', t: 'Inbound first, bounded to the trigger-sprayer ocean lane and the three notice-sending suppliers. Network after its status codes reconcile.', r: ['correct', 'Correct. Inbound goes first at a scope whose records already reconcile. Network visibility waits until the status codes reconcile.'] },
+    { v: 'c', t: 'Inbound first, for all 36 strategic suppliers. Network after its status codes reconcile.', r: ['near', 'The structure is right: inbound goes first and network waits. One element is out of place: the scope. Only 11 of the 36 strategic suppliers send notices, and the shipments of the other 25 do not match purchase-order lines. Bound the first release to the lane and the suppliers whose events match.'] },
+    { v: 'e', t: 'Not yet for either.', r: ['wrong', '“Not yet” is the right call when no loop can pass the three tests. Here one can: the lane’s events and three suppliers’ notices already match purchase-order lines and receipts. First move: check whether the inbound events match before ruling the release out.'] }
+  ];
+  var CALL_KEY = 'd';
+
+  var EXPS = [
+    { v: 'x2', t: 'Add a supplier once its tags or notices are transmitting.', r: ['wrong', 'Sending is not reconciling. Events can transmit and still fail to match purchase-order lines. First move: ask what shows the events mean the same thing as the orders.'] },
+    { v: 'x5', t: 'Add a supplier once its events match purchase-order lines and receipts.', r: ['near', 'The structure is right: reconciled events are required. One element is missing: the pilot’s alerts must also carry recorded dispositions (acted on, too late, false, non-actionable), so the team knows the signal changed a decision.'] },
+    { v: 'x1', t: 'Add a supplier when its events reconcile to purchase-order lines and receipts, and the pilot’s alerts carry recorded dispositions.', r: ['correct', 'Correct. A supplier joins only when its events reconcile and the pilot’s alerts show what happened to them: acted on, too late, false, or non-actionable.'] },
+    { v: 'x3', t: 'Add suppliers on a fixed date each quarter.', r: ['wrong', 'A date says when the team plans to expand, not whether the signal works. First move: ask what evidence would make a supplier safe to add.'] },
+    { v: 'x4', t: 'Add suppliers until the count reaches a target.', r: ['wrong', 'A count rewards coverage, and breadth does not set the order. First move: ask what each added supplier must show before it counts.'] }
+  ];
+  var EXP_KEY = 'x1';
+
+  // Build the criteria rows.
+  var critsEl = byId('crits');
+  var optHtml = CHOICES.map(function (c) { return '<option value="' + c[0] + '">' + c[1] + '</option>'; }).join('');
+  CRITS.forEach(function (c) {
+    var d = document.createElement('div');
+    d.className = 'crit';
+    d.innerHTML =
+      '<h3>' + c.title + '</h3>' +
+      '<p class="q" id="q-' + c.id + '">' + c.q + '</p>' +
+      '<div class="pair">' +
+        '<div class="side"><span class="tag">Inbound</span><p>' + c.inb + '</p></div>' +
+        '<div class="side"><span class="tag">Network</span><p>' + c.net + '</p></div>' +
+      '</div>' +
+      '<label class="lab" for="sel-' + c.id + '">Your ruling</label>' +
+      '<select id="sel-' + c.id + '" aria-describedby="q-' + c.id + '">' + optHtml + '</select>' +
+      '<div class="fbbox" id="fb-' + c.id + '" aria-live="polite"></div>';
+    critsEl.appendChild(d);
+  });
+
+  function fillSelect(id, rows) {
+    var h = '<option value="">Choose</option>';
+    rows.forEach(function (r) { h += '<option value="' + r.v + '">' + r.t + '</option>'; });
+    byId(id).innerHTML = h;
+  }
+  fillSelect('sel-call', CALLS);
+  fillSelect('sel-exp', EXPS);
+
+  function put(box, state, text) {
+    box.innerHTML = '';
+    var d = document.createElement('div');
+    d.className = 'fb';
+    d.setAttribute('data-state', state);
+    var label = state === 'correct' ? 'Correct' : state === 'near' ? 'Near' : 'Not yet';
+    d.innerHTML = '<span class="st">' + label + '</span>' + text;
+    box.appendChild(d);
+  }
+
+  // Judge one criterion. Returns [state, text].
+  function judgeCrit(c, v) {
+    if (c.ok[v]) { return ['correct', c.ok[v]]; }
+    if (c.fb[v]) { return c.fb[v]; }
+    return ['wrong', 'Reread the evidence for this row. First move: ask what each side’s records or owner would actually have in hand.'];
+  }
+  function judgeList(rows, v) {
+    var i;
+    for (i = 0; i < rows.length; i += 1) { if (rows[i].v === v) { return rows[i].r; } }
+    return ['wrong', 'Choose one answer.'];
+  }
+
+  var checked = false;
+  function checkAll() {
+    var open = [];
+    CRITS.forEach(function (c, i) { if (!byId('sel-' + c.id).value) { open.push('criterion ' + (i + 1).toLocaleString('en-US')); } });
+    if (!byId('sel-call').value) { open.push('the call'); }
+    if (!byId('sel-exp').value) { open.push('the expansion condition'); }
+    var msg = byId('msg');
+    var sum = byId('summary');
+    sum.innerHTML = '';
+    if (open.length) {
+      msg.textContent = 'Answer every item first. Still open: ' + open.join(', ') + '.';
+      return;
+    }
+    msg.textContent = '';
+    checked = true;
+    var good = 0, total = CRITS.length + 2;
+    CRITS.forEach(function (c) {
+      var r = judgeCrit(c, byId('sel-' + c.id).value);
+      put(byId('fb-' + c.id), r[0], r[1]);
+      if (r[0] === 'correct') { good += 1; }
+    });
+    var rc = judgeList(CALLS, byId('sel-call').value);
+    put(byId('fb-call'), rc[0], rc[1]);
+    if (rc[0] === 'correct') { good += 1; }
+    var re = judgeList(EXPS, byId('sel-exp').value);
+    put(byId('fb-exp'), re[0], re[1]);
+    if (re[0] === 'correct') { good += 1; }
+
+    var d = document.createElement('div');
+    d.className = 'fb';
+    var allGood = good === total;
+    d.setAttribute('data-state', allGood ? 'correct' : 'near');
+    d.innerHTML = allGood
+      ? '<span class="st">All rulings hold</span>Inbound goes first at a bounded scope and expands on reconciled events and recorded dispositions. Network visibility waits for its status codes.'
+      : '<span class="st">' + good.toLocaleString('en-US') + ' of ' + total.toLocaleString('en-US') + ' hold</span>Items marked amber or red need another look. Change a choice and check again.';
+    sum.appendChild(d);
+    byId('second').hidden = !allGood;
+    if (allGood) { renderTests(); }
+  }
+
+  function clearOne(boxId) {
+    byId(boxId).innerHTML = '';
+    byId('summary').innerHTML = '';
+    byId('msg').textContent = '';
+    byId('second').hidden = true;
+  }
+  CRITS.forEach(function (c) {
+    byId('sel-' + c.id).addEventListener('change', function () { clearOne('fb-' + c.id); });
+  });
+  byId('sel-call').addEventListener('change', function () { clearOne('fb-call'); });
+  byId('sel-exp').addEventListener('change', function () { clearOne('fb-exp'); });
+  byId('check').addEventListener('click', checkAll);
+
+  // Second pass: one assumption moves, the three tests recompute.
+  function inboundMatches() { return byId('m-yes').checked; }
+
+  function renderTests() {
+    var inbRecords = inboundMatches();
+    var tests = [
+      { name: 'The owner can act inside the window', inb: true, net: true },
+      { name: 'The records reconcile for the proposed scope', inb: inbRecords, net: false },
+      { name: 'The scope is small enough to pilot this quarter', inb: true, net: false }
+    ];
+    var body = byId('tests-body');
+    body.innerHTML = '';
+    var inbAll = true, netAll = true;
+    tests.forEach(function (t) {
+      if (!t.inb) { inbAll = false; }
+      if (!t.net) { netAll = false; }
+      var tr = document.createElement('tr');
+      tr.innerHTML = '<td data-label="Test">' + t.name + '</td>' +
+        '<td data-label="Inbound"><span class="' + (t.inb ? 'pass' : 'fail') + '">' + (t.inb ? 'Pass' : 'Fail') + '</span></td>' +
+        '<td data-label="Network"><span class="' + (t.net ? 'pass' : 'fail') + '">' + (t.net ? 'Pass' : 'Fail') + '</span></td>';
+      body.appendChild(tr);
+    });
+    var v = byId('verdict');
+    var html;
+    if (inbAll && !netAll) {
+      html = '<p><strong>Release inbound first.</strong> It passes all three tests at the first scope. Network visibility waits until its status codes reconcile.</p>';
+    } else if (!inbAll && !netAll) {
+      html = '<p><strong>Not yet for either.</strong> Neither proposal passes all three tests, so the recommendation is to wait.</p><p>The call moved because the inbound records no longer match the orders and receipts they describe. The first work is to make those events match for a small scope. Then run the tests again.</p>';
+    } else {
+      html = '<p><strong>Both pass.</strong> Compare them on the remaining criteria.</p>';
+    }
+    v.innerHTML = html;
+  }
+  var radios = document.getElementsByName('match');
+  var i;
+  for (i = 0; i < radios.length; i += 1) {
+    radios[i].addEventListener('change', function () {
+      byId('m-yes').parentNode.className = 'opt' + (byId('m-yes').checked ? ' on' : '');
+      byId('m-no').parentNode.className = 'opt' + (byId('m-no').checked ? ' on' : '');
+      renderTests();
+    });
+  }
+})();
+</script>
+</body>
+</html>

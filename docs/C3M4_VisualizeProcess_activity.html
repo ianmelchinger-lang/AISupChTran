@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Assemble the path to a defensible visibility record</title>
+<style>:root{
+  --bg:#ffffff;
+  --page:#f4f6f9;
+  --ink:#1b2430;
+  --muted:#4d5b6b;
+  --line:#c9d1db;
+  --panel:#f6f8fb;
+  --accent:#17508a;
+  --accent-dark:#0f3a66;
+  --accent-soft:#e6eff8;
+  --ok:#1a6a43;
+  --ok-bg:#e8f4ed;
+  --near:#7a5200;
+  --near-bg:#fcf3dc;
+  --bad:#9a2a2a;
+  --bad-bg:#fbeaea;
+  --focus:#0b57d0;
+}
+*{box-sizing:border-box}
+html{color-scheme:light}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:820px;margin:0 auto;padding:24px 16px 64px}
+.eyebrow{margin:0 0 4px;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+h1{margin:0 0 8px;font-size:26px;line-height:1.25}
+h2{margin:0 0 8px;font-size:19px;line-height:1.3}
+h3{margin:0 0 6px;font-size:16px;line-height:1.35}
+p{margin:0 0 10px}
+.lede{font-size:17px;color:var(--ink)}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:16px;margin:0 0 16px}
+.terms{margin:0;padding:0}
+.terms dt{font-weight:700;margin-top:8px}
+.terms dt:first-child{margin-top:0}
+.terms dd{margin:0}
+.muted{color:var(--muted)}
+.small{font-size:14px}
+label{display:block}
+select{width:100%;min-height:44px;padding:8px 10px;font:inherit;color:var(--ink);background:var(--bg);border:1px solid #8795a6;border-radius:6px}
+button{min-height:44px;padding:10px 18px;font:inherit;font-weight:700;color:#ffffff;background:var(--accent);border:2px solid var(--accent);border-radius:8px;cursor:pointer}
+button:hover{background:var(--accent-dark);border-color:var(--accent-dark)}
+button.secondary{color:var(--accent);background:var(--bg)}
+button.secondary:hover{background:var(--accent-soft)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field>span.lab{display:block;font-size:14px;font-weight:700;margin:0 0 4px}
+.fb{border-left:6px solid var(--line);border-radius:6px;padding:8px 12px;margin:8px 0;background:var(--panel)}
+.fb[data-state=correct]{border-color:var(--ok);background:var(--ok-bg)}
+.fb[data-state=near]{border-color:var(--near);background:var(--near-bg)}
+.fb[data-state=wrong]{border-color:var(--bad);background:var(--bad-bg)}
+.fb .st{display:block;font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.fb[data-state=correct] .st{color:var(--ok)}
+.fb[data-state=near] .st{color:var(--near)}
+.fb[data-state=wrong] .st{color:var(--bad)}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent-dark);border:1px solid var(--accent)}
+.hidden{display:none !important}
+@media (max-width:480px){
+  main{padding:16px 12px 48px}
+  h1{font-size:22px}
+  .grid2{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none !important;transition:none !important;scroll-behavior:auto !important}
+}
+
+.item{border-top:1px solid var(--line);padding:12px 0}
+.item:first-of-type{border-top:0}
+.item p.ctext{margin:0 0 8px}
+.item .grid2{margin-top:6px}
+.fbbox:empty{display:none}
+.lane ol,.lane ul{margin:4px 0 0;padding-left:20px}
+.lane li{margin:2px 0}
+.lane h3{margin:0 0 2px}
+.lane{margin:0 0 8px}
+</style>
+</head>
+<body>
+<main>
+  <p class="eyebrow">Visualize the process</p>
+  <h1>Assemble the path from a draft roadmap to a defensible record</h1>
+  <p class="lede">A visibility decision record holds up when the problem is stated in operational terms, the fields are written in an order their inputs allow, and each sign of success can be looked up on the finished record. Sort the cards, then sequence the moves.</p>
+
+  <section class="card" aria-labelledby="sit">
+    <h2 id="sit">The situation</h2>
+    <p>You are the supply chain transformation lead at Sample Enterprise Goods. The senior vice president, supply chain, takes your decision record to the steering group, which wants one answer on what goes first and when. The draft roadmap was built by momentum. It has not used the readiness facts, the status-code problem, or any statement of what would release a go-live. Seventeen cards follow. Some belong on the path to a record you can defend, and some are tempting moves that the path rules out.</p>
+    <dl class="terms">
+      <dt>What was wrong</dt><dd>A failure of the draft roadmap, true before any work begins.</dd>
+      <dt>What the lead did</dt><dd>A move the lead performs, in a sequence. Give each a step number. Several orders can be sound, and the check flags only the ones that break a dependency.</dd>
+      <dt>What shows it worked</dt><dd>Something an observer can verify on the finished record.</dd>
+      <dt>Leave out</dt><dd>A card that breaks a rule of the record. It does not belong in any lane.</dd>
+    </dl>
+  </section>
+
+  <section class="card" aria-labelledby="pool-h">
+    <h2 id="pool-h">The cards</h2>
+    <p class="small muted" id="count"></p>
+    <div id="pool"></div>
+  </section>
+
+  <section class="card" aria-labelledby="asm-h">
+    <h2 id="asm-h">Your assembly so far</h2>
+    <div class="grid2" id="asm"></div>
+    <div class="row">
+      <button type="button" id="check">Check my assembly</button>
+      <button type="button" class="secondary" id="reset">Clear all placements</button>
+    </div>
+    <div id="ofb" aria-live="polite"></div>
+    <div id="summary" aria-live="polite"></div>
+  </section>
+
+  <section class="card hidden" id="second" aria-labelledby="second-h">
+    <h2 id="second-h">Fire a revision trigger</h2>
+    <p>The record is not final. Four kinds of event reopen it. For each one, choose where the path re-enters. The moves that depend on that point run again.</p>
+    <div id="trig"></div>
+    <div class="row">
+      <button type="button" id="check2">Check where the path re-enters</button>
+    </div>
+    <div id="tsum" aria-live="polite"></div>
+  </section>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  function byId(id) { return document.getElementById(id); }
+  function fmt(n) { return n.toLocaleString('en-US'); }
+
+  // Case figures, supplied by the case.
+  var STRATEGIC = 36, SENDERS = 11, NON_SENDERS = STRATEGIC - SENDERS;
+  var POOL = 8.0, CEILING = 8.2, MIN_MATCH = 97.5;
+
+  var LANES = [['', 'Choose'], ['wrong', 'What was wrong'], ['did', 'What the lead did'], ['worked', 'What shows it worked'], ['out', 'Leave out']];
+
+  var GEN_LANE = 'Ask three questions of this card. Would it be true before any work began? Does the lead act in it? Could an observer verify it on the finished record? Placement follows the question that gets a yes. First move: read the card for its actor and its tense.';
+  var GEN_OUT = 'A card leaves the assembly only if it breaks a rule of the record: it orders a release by its ceiling or its coverage, launches before the evidence that opens it, ties a go-live to a date, or waits on work the release does not read. First move: check this card against those four.';
+  var NEAR_SIG = 'The structure is right: this card belongs on the path. One element is out of place: it describes a state an observer would verify on the finished record, and it names no move the lead makes.';
+  var NEAR_MOVE = 'The structure is right: this card belongs on the path. One element is out of place: it names a move the lead makes, and an observer cannot verify a move by looking at the finished record.';
+
+  var CARDS = [
+    { id: 'd3', s: 'Go live on schedule, cleanse later', lane: 'out',
+      t: 'Keep the vendor’s go-live month for network visibility, and let the vendor’s data cleansing catch up after launch.',
+      why: 'Cleansing after go-live puts figures that still carry two meanings of “available” in front of the people who promise from them, so the first results are wrong ones.',
+      first: 'First move: ask what each figure means on the day it is first used to promise.' },
+    { id: 'm3', s: 'Classify the packages', lane: 'did', move: 3,
+      t: 'Sort each package of the vendor’s plan into predecessor, parallel, or wait for the network release, and set the predecessor ahead of the work that reads it.',
+      ok: 'Right. The lead is the actor, and the output, a predecessor placed ahead of the work that reads it, is what the gate evidence later tests.' },
+    { id: 's2', s: 'Go-live released by evidence', lane: 'worked',
+      t: 'Network go-live is released by observed evidence. No date, vendor sign-off, or transmitting interface appears among the conditions.',
+      ok: 'Right. An observer can verify it by reading the conditions on the record.' },
+    { id: 'p2', s: 'Two meanings, no authority', lane: 'wrong',
+      t: 'The legacy warehouse system counts held stock as available and the newer system does not, and no one has been named to say which meaning wins.',
+      ok: 'Right. It fails before any work begins: with two meanings and no source of authority, the same stock gives two answers.' },
+    { id: 'm1', s: 'Rule the first release', lane: 'did', move: 1,
+      t: 'Name the decision each release serves and who can act inside its window, rule on each criterion where the two proposals differ, and call which release goes first.',
+      ok: 'Right. The lead is the actor, and the output, one release ruled first with its reasons, is what every later field of the record builds on.' },
+    { id: 'd2', s: 'Inbound to all 36 suppliers', lane: 'out',
+      t: 'Launch inbound visibility to all ' + fmt(STRATEGIC) + ' strategic suppliers, so that no supplier is left outside it.',
+      why: 'Only ' + fmt(SENDERS) + ' of the ' + fmt(STRATEGIC) + ' send ship notices, so the shipments of the other ' + fmt(NON_SENDERS) + ' cannot be matched to purchase-order lines, and alerts nobody can check carry no recorded disposition.',
+      first: 'First move: ask which suppliers’ events match purchase-order lines today.' },
+    { id: 's1', s: 'Scope reaches reconciled records only', lane: 'worked',
+      t: 'Every supplier and lane inside the first release has events that match purchase-order lines and receipts, and the suppliers outside it are listed.',
+      ok: 'Right. An observer can verify it by checking each scoped supplier against the match and finding the list of those outside.' },
+    { id: 'm4', s: 'Write the gate evidence', lane: 'did', move: 4,
+      t: 'Replace the go-live month with the observations that release network promising: a signed mapping with a named owner, a traced sample at every node, and legacy cycle-count accuracy at or above ' + fmt(MIN_MATCH) + '%.',
+      ok: 'Right. The lead writes the evidence, so that go-live waits on observations anyone can check rather than on a date.' },
+    { id: 'p1', s: 'Dependent work scheduled first', lane: 'wrong',
+      t: 'The draft roadmap starts network visibility in months 1 to 6 and places the work that reconciles the warehouse status codes in months 13 to 18, so a release is scheduled ahead of the work its figures depend on.',
+      ok: 'Right. It fails before any work begins: the roadmap schedules the dependent work ahead of its predecessor.' },
+    { id: 'd1', s: 'Network first on ceiling size', lane: 'out',
+      t: 'Release network visibility first, because its ceiling, about USD ' + fmt(CEILING) + 'M a year, is larger.',
+      why: 'That ceiling cannot be attributed until finance records what became of the orders that were cut, and a larger ceiling does not make a loop closable. The release that can close and be tested soonest goes first.',
+      first: 'First move: ask which release has an owner who can act inside the window, on records that already reconcile.' },
+    { id: 'm2', s: 'Bound the scope', lane: 'did', move: 2,
+      t: 'Limit the first release to the lane and the suppliers whose events already match purchase-order lines and receipts, and state which suppliers sit outside it.',
+      ok: 'Right. The lead is the actor, and the output, a scope that reconciles today, is what owners and measures attach to.' },
+    { id: 'p3', s: 'The quantified loss has no release', lane: 'wrong',
+      t: 'The one quantified pool, USD ' + POOL.toFixed(1) + 'M a year in premium freight from late inbound materials, has no release on the roadmap, while network visibility, whose ceiling cannot yet be attributed, is scheduled first.',
+      ok: 'Right. It fails before any work begins: the roadmap follows momentum rather than the decision with evidence behind it.' },
+    { id: 'm5', s: 'Name measures and owners', lane: 'did', move: 5,
+      t: 'Name the measures that will show whether the release is working, an owner for the inbound scope, and an owner with the authority to settle the status definitions.',
+      ok: 'Right. The lead is the actor, and the output, measures with owners, is what the expansion and freeze rules trigger on.' },
+    { id: 'd4', s: 'Wait for the whole foundation', lane: 'out',
+      t: 'Hold every visibility release until the whole data foundation is finished.',
+      why: 'Only the status-code work gates the network release, and the bounded inbound release does not read it at all, so waiting for the rest idles work that is ready.',
+      first: 'First move: ask which piece of the foundation each release reads.' },
+    { id: 'm6', s: 'Write expansion and freeze rules', lane: 'did', move: 6,
+      t: 'Write when the scope grows, a supplier whose events reconcile and whose alerts carry recorded dispositions, and when it freezes, unresolved data defects that produce alerts nobody can act on.',
+      ok: 'Right. The lead writes the trigger, so that growth and a freeze both turn on recorded evidence rather than on a sponsor’s request.' },
+    { id: 's3', s: 'Expansion tied to dispositions', lane: 'worked',
+      t: 'Each expansion step names a reconciled supplier and the recorded dispositions of the alerts so far: acted on, too late, false, or non-actionable.',
+      ok: 'Right. An observer can verify it by reading the dispositions beside each expansion step.' },
+    { id: 'd5', s: 'Both in the first half', lane: 'out',
+      t: 'Run both releases in the first half, in parallel, so that neither sponsor waits.',
+      why: 'The network release would run on figures that mean different things in the two warehouse systems, so its first results could not be read as results of visibility.',
+      first: 'First move: ask which release’s records already agree.' }
+  ];
+  var BYID = {}; CARDS.forEach(function (c) { BYID[c.id] = c; });
+
+  var MOVE_IDS = ['m1', 'm2', 'm3', 'm4', 'm5', 'm6'];
+  var MOVES = { m1: 'ruling the first release', m2: 'bounding the scope', m3: 'classifying the packages', m4: 'writing the gate evidence', m5: 'naming measures and owners', m6: 'writing the expansion and freeze rules' };
+  var RESULT = { m1: 'the first-release ruling', m2: 'the scope', m3: 'the classification', m4: 'the gate evidence', m5: 'the measures and owners', m6: 'the expansion and freeze rules' };
+  var DEPS = [
+    ['m1', 'm2', 'The scope follows the decision it serves, so bounding it waits for the first-release ruling.'],
+    ['m1', 'm3', 'A task is a predecessor only relative to a named release, so the classification waits for the first-release ruling.'],
+    ['m3', 'm4', 'The gate evidence tests the work the classification put first, so it waits for the classification.'],
+    ['m2', 'm5', 'Owners and measures attach to a named scope, so they wait for the scope.'],
+    ['m3', 'm5', 'The owner of the status definitions follows from the predecessor, so owners wait for the classification.'],
+    ['m5', 'm6', 'The expansion and freeze rules trigger on measures and recorded dispositions, so they wait for the measures and owners.']
+  ];
+
+  // Build the pool.
+  var pool = byId('pool');
+  var laneOpts = LANES.map(function (l) { return '<option value="' + l[0] + '">' + l[1] + '</option>'; }).join('');
+  var stepOpts = '<option value="">Choose</option>';
+  for (var i = 1; i <= 8; i++) stepOpts += '<option value="' + i + '">' + fmt(i) + '</option>';
+  CARDS.forEach(function (c) {
+    var d = document.createElement('div');
+    d.className = 'item';
+    d.innerHTML = '<p class="ctext" id="t-' + c.id + '">' + c.t + '</p>' +
+      '<div class="grid2">' +
+      '<label class="field"><span class="lab">Place in</span><select id="lane-' + c.id + '" aria-describedby="t-' + c.id + '">' + laneOpts + '</select></label>' +
+      '<label class="field hidden" id="stepw-' + c.id + '"><span class="lab">Step</span><select id="step-' + c.id + '" aria-describedby="t-' + c.id + '">' + stepOpts + '</select></label>' +
+      '</div><div class="fbbox" id="fb-' + c.id + '" aria-live="polite"></div>';
+    pool.appendChild(d);
+  });
+
+  function laneOf(c) { return byId('lane-' + c.id).value; }
+  function stepOf(c) { var v = byId('step-' + c.id).value; return v ? parseInt(v, 10) : 0; }
+
+  function readout() {
+    var groups = { wrong: [], did: [], worked: [], out: [] }, left = 0;
+    CARDS.forEach(function (c) {
+      var l = laneOf(c);
+      if (!l) { left++; return; }
+      groups[l].push(c);
+    });
+    groups.did.sort(function (a, b) {
+      var sa = stepOf(a) || 99, sb = stepOf(b) || 99;
+      return sa - sb;
+    });
+    function list(tag, arr, numbered) {
+      if (!arr.length) return '<p class="small muted">Nothing placed yet.</p>';
+      return '<' + tag + '>' + arr.map(function (c) {
+        var s = stepOf(c);
+        return '<li>' + c.s + (numbered && !s ? ' <span class="tag">no step</span>' : '') + (numbered && s ? ' <span class="small muted">step ' + fmt(s) + '</span>' : '') + '</li>';
+      }).join('') + '</' + tag + '>';
+    }
+    byId('asm').innerHTML =
+      '<div class="lane"><h3>What was wrong</h3>' + list('ul', groups.wrong) + '</div>' +
+      '<div class="lane"><h3>What the lead did</h3>' + list('ol', groups.did, true) + '</div>' +
+      '<div class="lane"><h3>What shows it worked</h3>' + list('ul', groups.worked) + '</div>' +
+      '<div class="lane"><h3>Left out</h3>' + list('ul', groups.out) + '</div>';
+    byId('count').textContent = left === 0 ? 'Every card is placed.' : 'Cards still unplaced: ' + fmt(left) + '.';
+  }
+
+  function syncSteps() {
+    CARDS.forEach(function (c) {
+      var show = laneOf(c) === 'did';
+      byId('stepw-' + c.id).classList.toggle('hidden', !show);
+      if (!show) byId('step-' + c.id).value = '';
+    });
+  }
+
+  function judgeCard(c, lane) {
+    if (!lane) return ['blank', 'Not placed yet. Choose a lane for this card.'];
+    if (c.lane === lane) return ['correct', c.lane === 'out' ? 'Left out, correctly. ' + c.why : c.ok];
+    if (c.lane === 'out') return ['wrong', c.why + ' ' + c.first];
+    if (lane === 'out') return ['wrong', GEN_OUT];
+    if (c.lane === 'worked' && lane === 'did') return ['near', NEAR_SIG];
+    if (c.lane === 'did' && lane === 'worked') return ['near', NEAR_MOVE];
+    return ['wrong', GEN_LANE];
+  }
+
+  function judgeOrder() {
+    var pos = {}, missing = false;
+    MOVE_IDS.forEach(function (id) {
+      var c = BYID[id];
+      if (laneOf(c) !== 'did' || !stepOf(c)) missing = true; else pos[id] = stepOf(c);
+    });
+    if (missing) return ['blank', 'The sequence cannot be checked yet. Place all six moves in the middle lane and give each a step.'];
+    var seen = {}, dup = 0;
+    MOVE_IDS.forEach(function (id) { if (seen[pos[id]]) dup = pos[id]; seen[pos[id]] = true; });
+    if (dup) return ['wrong', 'Two moves share step ' + fmt(dup) + '. Each step holds one move. First move: for the move you placed earliest, ask what it needs as input and which move makes that input.'];
+    var broken = DEPS.filter(function (d) { return pos[d[0]] > pos[d[1]]; });
+    if (broken.length === 0) {
+      return ['correct', 'The sequence respects every dependency. Only part of the order is fixed. The first-release ruling comes first, because the scope and the classification both wait for it, and those two may swap. The gate evidence needs only the classification before it. The measures and owners wait for both the scope and the classification, and the expansion and freeze rules come after them, because a rule that triggers on recorded dispositions needs the measures that record them.'];
+    }
+    if (broken.length === 1) {
+      var d = broken[0];
+      return ['near', 'The structure is right: the moves that can swap are sound. One element is out of place: ' + MOVES[d[1]] + ' sits ahead of ' + MOVES[d[0]] + '. ' + d[2]];
+    }
+    return ['wrong', 'More than one move stands ahead of the work it depends on. A move cannot start until its inputs exist. First move: for the move you placed earliest, ask what it needs as input and which move makes that input.'];
+  }
+
+  function put(box, state, label, text) {
+    var d = document.createElement('div');
+    d.className = 'fb';
+    d.setAttribute('data-cell', label);
+    if (state !== 'blank') d.setAttribute('data-state', state);
+    var t = state === 'correct' ? ' · Correct' : state === 'near' ? ' · Near' : state === 'wrong' ? ' · Not yet' : '';
+    d.innerHTML = '<span class="st">' + label + t + '</span>' + text;
+    box.appendChild(d);
+  }
+
+  var checked = false;
+  function checkAll() {
+    checked = true;
+    var bad = 0, near = 0;
+    CARDS.forEach(function (c) {
+      var box = byId('fb-' + c.id);
+      box.innerHTML = '';
+      var r = judgeCard(c, laneOf(c));
+      put(box, r[0], 'Placement', r[1]);
+      if (r[0] === 'near') near++; else if (r[0] !== 'correct') bad++;
+    });
+    var ob = byId('ofb');
+    ob.innerHTML = '';
+    var o = judgeOrder();
+    put(ob, o[0], 'Sequence', o[1]);
+    if (o[0] === 'near') near++; else if (o[0] !== 'correct') bad++;
+
+    var sum = byId('summary');
+    sum.innerHTML = '';
+    var state = bad ? 'wrong' : near ? 'near' : 'correct';
+    var d = document.createElement('div');
+    d.className = 'fb';
+    d.setAttribute('data-cell', 'summary');
+    d.setAttribute('data-state', state);
+    d.innerHTML = state === 'correct'
+      ? '<span class="st">Assembly · Correct</span>The failure is stated in operational terms, the fields run in an order their inputs allow, and every sign of success can be checked on the finished record.'
+      : '<span class="st">Assembly · ' + (state === 'near' ? 'Close' : 'Review the flagged cards') + '</span>Cards marked amber or red need another look. Change a placement and the check runs again.';
+    sum.appendChild(d);
+    byId('second').classList.toggle('hidden', state !== 'correct');
+  }
+
+  function onChange() {
+    syncSteps();
+    readout();
+    if (checked) checkAll();
+  }
+  CARDS.forEach(function (c) {
+    byId('lane-' + c.id).addEventListener('change', onChange);
+    byId('step-' + c.id).addEventListener('change', onChange);
+  });
+  byId('check').addEventListener('click', checkAll);
+  byId('reset').addEventListener('click', function () {
+    checked = false;
+    CARDS.forEach(function (c) {
+      byId('lane-' + c.id).value = '';
+      byId('step-' + c.id).value = '';
+      byId('fb-' + c.id).innerHTML = '';
+    });
+    byId('ofb').innerHTML = '';
+    byId('summary').innerHTML = '';
+    byId('second').classList.add('hidden');
+    syncSteps();
+    readout();
+  });
+
+  // Second pass: an event moves one input of the record, and the learner chooses where the path re-enters.
+  function isEdge(a, b) { return DEPS.some(function (d) { return d[0] === a && d[1] === b; }); }
+  function descendants(id) {
+    var out = {}, stack = [id];
+    while (stack.length) {
+      var cur = stack.pop();
+      DEPS.forEach(function (d) { if (d[0] === cur && !out[d[1]]) { out[d[1]] = true; stack.push(d[1]); } });
+    }
+    return out;
+  }
+  function runsText(key) {
+    var desc = descendants(key);
+    var chain = MOVE_IDS.filter(function (id) { return id === key || desc[id]; }).map(function (id) { return RESULT[id]; });
+    if (chain.length === 1) return 'Only ' + chain[0] + ' runs again. Nothing earlier reruns, and nothing later depends on it.';
+    var s = chain[0].charAt(0).toUpperCase() + chain[0].slice(1) + ' runs again, then ' + chain.slice(1).join(', then ') + '.';
+    return s;
+  }
+
+  var RE = [['', 'Choose'], ['m1', 'Rule the first release'], ['m2', 'Bound the scope'], ['m3', 'Classify the packages'], ['m4', 'Write the gate evidence'], ['m5', 'Name measures and owners'], ['m6', 'Write expansion and freeze rules']];
+  var GEN_RE = 'The path re-enters at the first move whose input changed, and the moves that depend on it run again. First move: ask which move takes this news as an input.';
+  var NEAR_LATE = 'The structure is right: the change shows up in the result of that move. One element is out of place: the path enters earlier, at the move whose input changed.';
+  var NEAR_EARLY = 'The structure is right: that move is on the path. One element is out of place: its inputs did not change, so the path does not need to start there.';
+  var TRIGS = [
+    { id: 't1', kind: 'A predecessor closes',
+      t: 'The status-code mapping is signed by a named owner with authority, and a traced sample matches at every node.',
+      key: 'm3',
+      ok: 'Right. A closed predecessor changes how the packages sort, so the path re-enters at the classification. ' },
+    { id: 't2', kind: 'A scoped supplier stops matching',
+      t: 'Events from one supplier inside the first release stop matching purchase-order lines.',
+      key: 'm2',
+      ok: 'Right. The change touches which suppliers the scope can hold, and the ruling on the release stands, so the path re-enters at the scope. ' },
+    { id: 't3', kind: 'A loop fails to close',
+      t: 'The owner of the inbound alerts reports that signals arrive after the cutoff for pulling a shipment forward, so no one can act inside the window.',
+      key: 'm1',
+      ok: 'Right. If no owner can act inside the window, the loop cannot close, so the ruling on which release goes first reopens. ' },
+    { id: 't4', kind: 'A freeze condition appears',
+      t: 'Unresolved data defects begin to produce alerts from one supplier that nobody can act on.',
+      key: 'm6',
+      ok: 'Right. The record already holds the rule for this, so the path re-enters at the expansion and freeze rules. ' }
+  ];
+  var tdiv = byId('trig');
+  var reOpts = RE.map(function (o) { return '<option value="' + o[0] + '">' + o[1] + '</option>'; }).join('');
+  TRIGS.forEach(function (T) {
+    var d = document.createElement('div');
+    d.className = 'item';
+    d.innerHTML = '<p class="ctext" id="tt-' + T.id + '"><span class="tag">' + T.kind + '</span> ' + T.t + '</p>' +
+      '<label class="field"><span class="lab">The path re-enters at</span><select id="re-' + T.id + '" aria-describedby="tt-' + T.id + '">' + reOpts + '</select></label>' +
+      '<div class="fbbox" id="tf-' + T.id + '" aria-live="polite"></div>';
+    tdiv.appendChild(d);
+    byId('re-' + T.id).addEventListener('change', function () {
+      byId('tf-' + T.id).innerHTML = '';
+      byId('tsum').innerHTML = '';
+    });
+  });
+  byId('check2').addEventListener('click', function () {
+    var open = [], bad = 0, near = 0;
+    TRIGS.forEach(function (T, i) { if (!byId('re-' + T.id).value) open.push(fmt(i + 1)); });
+    var sum = byId('tsum');
+    sum.innerHTML = '';
+    if (open.length) {
+      put(sum, 'blank', 'Triggers', 'Choose where the path re-enters for each event first. Still open: ' + open.join(', ') + '.');
+      return;
+    }
+    TRIGS.forEach(function (T) {
+      var v = byId('re-' + T.id).value, box = byId('tf-' + T.id);
+      box.innerHTML = '';
+      if (v === T.key) { put(box, 'correct', 'Re-entry', T.ok + runsText(T.key)); }
+      else if (isEdge(T.key, v)) { put(box, 'near', 'Re-entry', NEAR_LATE); near++; }
+      else if (isEdge(v, T.key)) { put(box, 'near', 'Re-entry', NEAR_EARLY); near++; }
+      else { put(box, 'wrong', 'Re-entry', GEN_RE); bad++; }
+    });
+    var state = bad ? 'wrong' : near ? 'near' : 'correct';
+    var d = document.createElement('div');
+    d.className = 'fb';
+    d.setAttribute('data-state', state);
+    d.innerHTML = state === 'correct'
+      ? '<span class="st">Triggers · Correct</span>Each event re-enters the path at the first move whose input it changes. Nothing earlier reruns without cause, and nothing that depends on the change is skipped.'
+      : '<span class="st">Triggers · ' + (state === 'near' ? 'Close' : 'Review the flagged events') + '</span>Events marked amber or red need another look. Change a choice and check again.';
+    sum.appendChild(d);
+  });
+
+  syncSteps();
+  readout();
+})();
+</script>
+</body>
+</html>

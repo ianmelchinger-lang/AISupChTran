@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What goes first, and when</title>
+<style>
+:root {
+  --navy: #001d6c;
+  --sky: #d0e2ff;
+  --cobalt: #0043c3;
+  --periwinkle: #78a9ff;
+  --mist: #edf5ff;
+  --white: #ffffff;
+  --ok-ink: #0e6027;
+  --ok-bg: #defbe6;
+  --warn-ink: #5f4500;
+  --warn-bg: #fcf4d6;
+  --bad-ink: #a2191f;
+  --bad-bg: #fff1f1;
+  --ink: var(--navy);
+  --page: var(--mist);
+  --paper: var(--white);
+  --accent: var(--cobalt);
+  --accent-soft: var(--sky);
+  --rule: var(--periwinkle);
+  --on-dark: var(--white);
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 17px;
+  line-height: 1.55;
+  font-variant-numeric: tabular-nums;
+}
+
+main { max-width: 760px; margin: 0 auto; padding: 32px 24px 56px; }
+
+.panel { background: var(--paper); border: 1px solid var(--rule); border-radius: 12px; padding: 28px; }
+
+.eyebrow { margin: 0 0 6px; font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+
+h1, h2, h3 { font-weight: 600; line-height: 1.2; margin: 0 0 14px; }
+h1 { font-size: 30px; }
+h2 { font-size: 22px; margin-top: 8px; }
+h3 { font-size: 17px; margin-bottom: 6px; }
+
+p { margin: 0 0 14px; }
+strong, b { font-weight: 600; }
+
+.terms { margin: 0 0 18px; padding: 14px 16px; background: var(--page); border-left: 4px solid var(--rule); border-radius: 6px; font-size: 15.5px; }
+.terms dt { font-weight: 600; margin-top: 8px; }
+.terms dt:first-child { margin-top: 0; }
+.terms dd { margin: 0; }
+
+fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+legend { padding: 0; font-weight: 600; margin-bottom: 10px; }
+
+.option { display: flex; align-items: flex-start; gap: 12px; border: 1.5px solid var(--accent); border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; background: var(--paper); cursor: pointer; }
+.option:hover { background: var(--page); }
+.option.selected { background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
+.option:focus-within { outline: 3px solid var(--accent); outline-offset: 2px; }
+.option input[type="radio"] { flex: 0 0 auto; width: 20px; height: 20px; margin: 3px 0 0; accent-color: var(--accent); }
+.option span { display: block; }
+fieldset:disabled .option { cursor: default; }
+fieldset:disabled .option:hover { background: var(--paper); }
+fieldset:disabled .option.selected { background: var(--accent-soft); }
+
+button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.btn { appearance: none; border: 1.5px solid var(--accent); border-radius: 10px; background: var(--accent); color: var(--on-dark); font: inherit; font-weight: 600; min-height: 46px; padding: 10px 22px; cursor: pointer; }
+.btn:hover { background: var(--navy); border-color: var(--navy); }
+.btn[disabled] { background: var(--navy); border-color: var(--navy); cursor: default; }
+
+.msg { min-height: 1.55em; margin: 10px 0 0; color: var(--bad-ink); font-weight: 600; }
+.hint { margin: 12px 0 0; font-size: 15px; }
+
+.dark { background: var(--navy); color: var(--on-dark); border-radius: 10px; padding: 20px 22px; }
+.dark h2 { color: var(--on-dark); margin-top: 0; }
+.dark p:last-child { margin-bottom: 0; }
+
+.footnote { margin: 18px 0 0; font-size: 14px; }
+
+ul.facts { margin: 0 0 18px; padding-left: 22px; }
+ul.facts li { margin-bottom: 6px; }
+.prompt { font-weight: 600; margin-top: 22px; }
+
+/* Fact sheet */
+.sheet { width: 100%; border-collapse: collapse; font-size: 15px; margin: 0 0 12px; font-variant-numeric: tabular-nums; }
+.sheet caption { text-align: left; font-weight: 600; padding: 0 0 8px; }
+.sheet th, .sheet td { text-align: left; vertical-align: top; padding: 8px 8px; border-bottom: 1px solid var(--rule); }
+.sheet thead th { font-size: 12.5px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--accent); border-bottom: 2px solid var(--accent); }
+.sheet tbody th { font-weight: 600; width: 22%; }
+
+/* Reveal */
+#reveal { margin-top: 24px; border-top: 2px solid var(--rule); padding-top: 22px; }
+#reveal:focus, #reveal h2:focus { outline: none; }
+.reveal-in { animation: rise 320ms ease-out both; }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+.echo { background: var(--accent-soft); border-left: 6px solid var(--accent); border-radius: 6px; padding: 12px 14px; margin-bottom: 18px; }
+.echo strong { display: block; margin-bottom: 2px; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
+.scope { margin: 0 0 8px; font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
+.roles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 14px; }
+.role { background: var(--page); border: 1.5px solid var(--accent); border-radius: 10px; padding: 12px 14px; }
+.role h3 { margin: 0 0 4px; font-size: 16px; line-height: 1.3; }
+.role p { margin: 0; font-size: 15px; }
+.capability { margin-top: 22px; }
+
+@media (max-width: 480px) {
+  body { font-size: 16px; }
+  main { padding: 16px 16px 40px; }
+  .panel { padding: 20px 16px; }
+  h1 { font-size: 26px; }
+  .btn { width: 100%; }
+  .roles { grid-template-columns: 1fr; }
+}
+
+/* The three-column fact sheet stacks into one card per row before it can overflow. */
+@media (max-width: 700px) {
+  .sheet, .sheet tbody { display: block; }
+  .sheet thead { position: absolute; left: -9999px; }
+  .sheet tr { display: block; border: 1px solid var(--rule); border-radius: 8px; margin: 0 0 10px; padding: 8px 10px; }
+  .sheet th, .sheet td { display: block; border: 0; padding: 3px 0; width: auto; }
+  .sheet td[data-label]::before { content: attr(data-label); display: block; font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--accent); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+</style>
+</head>
+<body>
+<main>
+  <div class="panel">
+    <p class="eyebrow">Situation</p>
+    <h1 id="title">What goes first, and when</h1>
+
+    <p>You have been asked to lead supply chain transformation at a manufacturer of household consumables. The steering group has drafted an 18-month roadmap and wants one answer: which visibility work goes first, and when. Two proposals touch the question.</p>
+
+    <dl class="terms">
+      <dt>Visibility</dt><dd>Seeing orders, inventory, or shipments early enough to change a decision.</dd>
+      <dt>Ceiling</dt><dd>The most a benefit could be before evidence narrows it. It is not a forecast.</dd>
+      <dt>Data foundation</dt><dd>The shared work that lands data from several systems and makes it agree.</dd>
+    </dl>
+
+    <table class="sheet">
+      <caption>Fact sheet: the two proposals</caption>
+      <thead>
+        <tr><th scope="col">Item</th><th scope="col">Network inventory visibility</th><th scope="col">Inbound supplier visibility</th></tr>
+      </thead>
+      <tbody id="sheet-body"></tbody>
+    </table>
+
+    <p>Here is what you have learned so far.</p>
+    <ul class="facts">
+      <li>The draft roadmap places network visibility in months 1 to 6. Inbound visibility is not on it.</li>
+      <li>The data foundation is 40% done. Finishing it is unfunded, and the draft places it in months 13 to 18.</li>
+      <li>The sponsors of both proposals say their work is ready to start.</li>
+    </ul>
+
+    <p class="prompt">The steering group asks what goes first. Commit to a first move before you read on.</p>
+
+    <form id="commit" novalidate>
+      <fieldset id="choices">
+        <legend>The first move I would make</legend>
+
+        <label class="option" for="pick-a">
+          <input type="radio" name="pick" id="pick-a" value="a">
+          <span>Approve the draft: start network visibility in the first half, and let the vendor’s data cleansing catch up.</span>
+        </label>
+
+        <label class="option" for="pick-b">
+          <input type="radio" name="pick" id="pick-b" value="b">
+          <span>Finish the data foundation first, then start any visibility release.</span>
+        </label>
+
+        <label class="option" for="pick-c">
+          <input type="radio" name="pick" id="pick-c" value="c">
+          <span>Run both releases in the first half, in parallel.</span>
+        </label>
+
+        <label class="option" for="pick-d">
+          <input type="radio" name="pick" id="pick-d" value="d">
+          <span>Put inbound visibility first for all 36 strategic suppliers, and hold network visibility until its data is ready.</span>
+        </label>
+
+        <label class="option" for="pick-e">
+          <input type="radio" name="pick" id="pick-e" value="e">
+          <span>I would want to know more before choosing.</span>
+        </label>
+      </fieldset>
+
+      <p class="msg" id="message" role="alert"></p>
+      <button type="submit" class="btn" id="lock">Lock in my choice</button>
+      <p class="hint" id="hint">Once you lock it in, you will see what the fact sheet left out.</p>
+    </form>
+
+    <section id="reveal" tabindex="-1" aria-labelledby="reveal-title" hidden>
+      <div class="echo">
+        <strong>You committed to</strong>
+        <span id="echo-text"></span>
+      </div>
+
+      <h2 id="reveal-title" tabindex="-1">What the fact sheet left out</h2>
+      <p>Three facts sat behind the sheet. Each was true before you chose.</p>
+
+      <p class="scope">Two proposals. Three facts.</p>
+      <div class="roles">
+        <div class="role">
+          <h3>Held stock counts as available in one system</h3>
+          <p id="f1"></p>
+        </div>
+        <div class="role">
+          <h3>One lane and three senders already match</h3>
+          <p id="f2"></p>
+        </div>
+        <div class="role">
+          <h3>Only part of the foundation stands in front</h3>
+          <p>The foundation covers status codes, the promotion calendar, retailer feeds, and ship notices. Only the status-code work has to close before network visibility can run.</p>
+        </div>
+      </div>
+
+      <p>Each proposal looked reasonable to its sponsor. The sheet could not show any of this, because costs, ceilings, and dates describe a project. They do not say whether the records behind it mean one thing.</p>
+
+      <h2>What your choice does</h2>
+      <p id="consequence"></p>
+
+      <div class="dark capability">
+        <h2>The capability this depends on</h2>
+        <p>Each option was a reasonable move inside one plan. None began by asking which decision a release changes, whether that decision’s records already reconcile for a scope small enough to test, and which data work fixes what the figures mean.</p>
+        <p>That read puts first the release whose decision loop can close and be tested soonest. A decision loop is a signal reaching a named owner while an action is still open, with the outcome recorded. It also puts the work that fixes meaning ahead of the work that only moves data. It has to be in place before any visibility work can be scoped, costed, or dated.</p>
+      </div>
+
+      <p class="footnote">The company, roles, and situation in this exercise are fictional case material.</p>
+    </section>
+  </div>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  function fmt(n) { return n.toLocaleString('en-US'); }
+
+  // Case figures, supplied by the case.
+  var TOTAL_STRATEGIC = 36, SENDERS = 11;
+  var NON_SENDERS = TOTAL_STRATEGIC - SENDERS;
+  var GOLIVE = 8, MAP_START = 10, MAP_END = 12;
+
+  var ROWS = [
+    ['What it does', 'One view of inventory across six distribution centers and the e-commerce fulfillment center.', 'Ship notices, carrier tracking, and predicted arrival for inbound materials.'],
+    ['Cost', 'USD 3.8M', 'USD 1.1M'],
+    ['Annual ceiling', 'About USD 8.2M, pending what became of orders that were cut.', 'About USD 1.9M, event by event.'],
+    ['On the draft roadmap', 'Starts in months 1 to 6.', 'Not on the roadmap.'],
+    ['Vendor estimate', '14 months to implement.', 'None given.']
+  ];
+  var sheet = document.getElementById('sheet-body');
+  ROWS.forEach(function (r) {
+    var tr = document.createElement('tr');
+    tr.innerHTML = '<th scope="row">' + r[0] + '</th><td data-label="Network inventory visibility">' + r[1] + '</td><td data-label="Inbound supplier visibility">' + r[2] + '</td>';
+    sheet.appendChild(tr);
+  });
+
+  document.getElementById('f1').textContent = 'The legacy warehouse system counts stock on quality hold as available. The newer system does not. The vendor’s plan goes live in month ' + fmt(GOLIVE) + ' and maps the status codes in months ' + fmt(MAP_START) + ' to ' + fmt(MAP_END) + '.';
+  document.getElementById('f2').textContent = 'Events for the trigger-sprayer ocean lane and ship notices from three suppliers already match purchase-order lines and receipts. The shipments of the ' + fmt(NON_SENDERS) + ' strategic suppliers that send no notices do not.';
+
+  var picks = {
+    a: {
+      label: 'Approve the draft: start network visibility in the first half, and let the vendor’s data cleansing catch up.',
+      does: 'From month ' + fmt(GOLIVE) + ', promises would draw on figures from a legacy system that counts held stock as available. The mapping that fixes it would start in month ' + fmt(MAP_START) + ', ' + fmt(MAP_START - GOLIVE) + ' months later, and end in month ' + fmt(MAP_END) + '. Meanwhile the USD 8.0M a year in premium freight that late inbound materials cause would stay invisible.'
+    },
+    b: {
+      label: 'Finish the data foundation first, then start any visibility release.',
+      does: 'This holds back a release that does not need the whole foundation. The foundation is four pieces of work, its completion is unfunded, and the draft places it last. Meanwhile one supplier lane and three notice senders already match purchase-order lines and receipts, so an inbound release could run now on records that already agree.'
+    },
+    c: {
+      label: 'Run both releases in the first half, in parallel.',
+      does: 'The network release would run on figures that mean different things in the two warehouse systems, so its first results could not be read as results of visibility. A pilot that fails on the meaning of its own data teaches nothing about whether an earlier signal changes a decision. The inbound release is the one whose records already agree, so it is the one that can teach something now.'
+    },
+    d: {
+      label: 'Put inbound visibility first for all 36 strategic suppliers, and hold network visibility until its data is ready.',
+      does: 'You had the order right. The scope is the part to look at. Only ' + fmt(SENDERS) + ' of the ' + fmt(TOTAL_STRATEGIC) + ' suppliers send ship notices, and the shipments of the other ' + fmt(NON_SENDERS) + ' cannot be matched to purchase-order lines. A release that reached all ' + fmt(TOTAL_STRATEGIC) + ' would raise alerts nobody can check, and nobody could record what happened to them. “Until its data is ready” also needs an answer to which data. It is the status codes, not the whole foundation.'
+    },
+    e: {
+      label: 'I would want to know more before choosing.',
+      does: 'Wanting to know more is a sound instinct. The questions that matter are which decision each release changes, whether its records already reconcile for a scope small enough to test, and what the plan places after the work it depends on. The fact sheet did not say, and nothing in it invited the questions.'
+    }
+  };
+
+  var form = document.getElementById('commit');
+  var fieldset = document.getElementById('choices');
+  var message = document.getElementById('message');
+  var lockButton = document.getElementById('lock');
+  var hint = document.getElementById('hint');
+  var reveal = document.getElementById('reveal');
+  var revealTitle = document.getElementById('reveal-title');
+  var echoText = document.getElementById('echo-text');
+  var consequence = document.getElementById('consequence');
+  var options = form.querySelectorAll('.option');
+  var inputs = form.querySelectorAll('input[name="pick"]');
+  var committed = null;
+
+  function markSelected() {
+    var i;
+    for (i = 0; i < options.length; i += 1) {
+      if (options[i].querySelector('input').checked) { options[i].classList.add('selected'); }
+      else { options[i].classList.remove('selected'); }
+    }
+  }
+  function currentPick() {
+    var i;
+    for (i = 0; i < inputs.length; i += 1) { if (inputs[i].checked) { return inputs[i].value; } }
+    return null;
+  }
+  var j;
+  for (j = 0; j < inputs.length; j += 1) {
+    inputs[j].addEventListener('change', function () { message.textContent = ''; markSelected(); });
+  }
+
+  form.addEventListener('submit', function (event) {
+    event.preventDefault();
+    if (committed !== null) { return; }
+    var value = currentPick();
+    if (value === null) { message.textContent = 'Choose one answer to lock in.'; return; }
+
+    committed = value;
+    fieldset.disabled = true;
+    lockButton.disabled = true;
+    lockButton.textContent = 'Choice locked';
+    hint.hidden = true;
+    message.textContent = '';
+
+    echoText.textContent = picks[committed].label;
+    consequence.textContent = picks[committed].does;
+
+    reveal.hidden = false;
+    reveal.classList.add('reveal-in');
+
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    revealTitle.focus({ preventScroll: true });
+    if (reveal.scrollIntoView) { reveal.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }); }
+  });
+})();
+</script>
+</body>
+</html>
