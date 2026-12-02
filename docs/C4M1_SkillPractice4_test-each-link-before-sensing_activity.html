@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test each link before you sense</title>
+<style>
+:root {
+  --navy: #001d6c;
+  --sky: #d0e2ff;
+  --cobalt: #0043c3;
+  --periwinkle: #78a9ff;
+  --mist: #edf5ff;
+  --white: #ffffff;
+  --ok-ink: #0e6027;
+  --ok-bg: #defbe6;
+  --warn-ink: #5f4500;
+  --warn-bg: #fcf4d6;
+  --bad-ink: #a2191f;
+  --bad-bg: #fff1f1;
+  --ink: var(--navy);
+  --page: var(--mist);
+  --paper: var(--white);
+  --accent: var(--cobalt);
+  --accent-soft: var(--sky);
+  --rule: var(--periwinkle);
+  --on-dark: var(--white);
+}
+
+* { box-sizing: border-box; }
+[hidden], .hidden { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 17px;
+  line-height: 1.55;
+  font-variant-numeric: tabular-nums;
+}
+
+main { max-width: 800px; margin: 0 auto; padding: 32px 24px 56px; }
+
+.panel {
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  padding: 28px;
+}
+
+.eyebrow {
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+h1, h2, h3 { font-weight: 600; line-height: 1.2; margin: 0 0 14px; }
+h1 { font-size: 30px; }
+h2 { font-size: 22px; margin-top: 8px; }
+h3 { font-size: 17px; margin-bottom: 6px; }
+p { margin: 0 0 14px; }
+strong, b { font-weight: 600; }
+
+.terms {
+  margin: 0 0 18px;
+  padding: 14px 16px;
+  background: var(--page);
+  border-left: 4px solid var(--rule);
+  border-radius: 6px;
+  font-size: 15.5px;
+}
+.terms dt { font-weight: 600; margin-top: 8px; }
+.terms dt:first-child { margin-top: 0; }
+.terms dd { margin: 0; }
+
+fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+legend { padding: 0; font-weight: 600; margin-bottom: 10px; }
+
+.option {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  border: 1.5px solid var(--accent);
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+  background: var(--paper);
+  cursor: pointer;
+}
+.option:hover { background: var(--page); }
+.option.selected { background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
+.option:focus-within { outline: 3px solid var(--accent); outline-offset: 2px; }
+.option input[type="radio"] { flex: 0 0 auto; width: 20px; height: 20px; margin: 3px 0 0; accent-color: var(--accent); }
+.option span { display: block; }
+fieldset:disabled .option { cursor: default; }
+fieldset:disabled .option:hover { background: var(--paper); }
+fieldset:disabled .option.selected { background: var(--accent-soft); }
+
+button:focus-visible, select:focus-visible, input:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+.btn {
+  appearance: none;
+  border: 1.5px solid var(--accent);
+  border-radius: 10px;
+  background: var(--accent);
+  color: var(--on-dark);
+  font: inherit;
+  font-weight: 600;
+  min-height: 46px;
+  padding: 10px 22px;
+  cursor: pointer;
+}
+.btn:hover { background: var(--navy); border-color: var(--navy); }
+.btn[disabled] { background: var(--navy); border-color: var(--navy); cursor: default; }
+.btn.secondary { background: var(--paper); color: var(--accent); }
+.btn.secondary:hover { background: var(--accent-soft); border-color: var(--accent); }
+.btnrow { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 16px 0 0; }
+
+.msg { min-height: 1.55em; margin: 10px 0 0; color: var(--bad-ink); font-weight: 600; }
+.hint { margin: 12px 0 0; font-size: 15px; }
+
+.dark { background: var(--navy); color: var(--on-dark); border-radius: 10px; padding: 20px 22px; }
+.dark h2 { color: var(--on-dark); margin-top: 0; }
+.dark p:last-child { margin-bottom: 0; }
+
+.footnote { margin: 18px 0 0; font-size: 14px; }
+ul.facts { margin: 0 0 18px; padding-left: 22px; }
+ul.facts li { margin-bottom: 6px; }
+.prompt { font-weight: 600; margin-top: 22px; }
+
+/* Record table */
+.rec { width: 100%; border-collapse: collapse; font-size: 15px; margin: 0 0 16px; }
+.rec caption { text-align: left; font-weight: 600; padding: 0 0 8px; }
+.rec th, .rec td { text-align: left; vertical-align: top; padding: 8px; border-bottom: 1px solid var(--rule); }
+.rec th {
+  font-size: 12.5px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--accent);
+  border-bottom: 2px solid var(--accent);
+}
+
+/* Reveal */
+#reveal { margin-top: 24px; border-top: 2px solid var(--rule); padding-top: 22px; }
+#reveal:focus, #reveal h2:focus { outline: none; }
+.reveal-in { animation: rise 320ms ease-out both; }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+.echo { background: var(--accent-soft); border-left: 6px solid var(--accent); border-radius: 6px; padding: 12px 14px; margin-bottom: 18px; }
+.echo strong { display: block; margin-bottom: 2px; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
+.scope { margin: 0 0 8px; font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
+.roles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 14px; }
+.role { background: var(--page); border: 1.5px solid var(--accent); border-radius: 10px; padding: 12px 14px; }
+.role h3 { margin: 0 0 4px; font-size: 16px; line-height: 1.3; }
+.role p { margin: 0; font-size: 15px; }
+.capability { margin-top: 22px; }
+
+/* Practice components */
+.lede { font-size: 17px; }
+.card { background: var(--paper); border: 1px solid var(--rule); border-radius: 10px; padding: 16px 18px; margin: 0 0 14px; }
+.card.soft { background: var(--page); }
+.rowcard { border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; margin: 0 0 12px; background: var(--paper); }
+.rowcard h3 { margin: 0 0 4px; font-size: 17px; }
+.ctx { font-size: 15px; margin: 0 0 10px; }
+.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px 12px; }
+.fields.two { grid-template-columns: 1fr 1fr; }
+.fields.four { grid-template-columns: repeat(4, 1fr); }
+.field { display: block; min-width: 0; }
+.lab { display: block; font-size: 13.5px; font-weight: 600; margin: 0 0 3px; }
+select, input[type="number"] {
+  width: 100%; min-height: 44px; padding: 8px 10px; font: inherit; font-size: 15px; color: var(--ink);
+  background: var(--paper); border: 1.5px solid var(--accent); border-radius: 8px;
+}
+.fbbox:empty { display: none; }
+.fb { border-left: 6px solid var(--rule); border-radius: 6px; padding: 8px 12px; margin: 10px 0 0; background: var(--page); font-size: 15px; }
+.fb[data-state="correct"] { border-color: var(--ok-ink); background: var(--ok-bg); }
+.fb[data-state="near"] { border-color: var(--warn-ink); background: var(--warn-bg); }
+.fb[data-state="wrong"] { border-color: var(--bad-ink); background: var(--bad-bg); }
+.fb .st { display: block; font-size: 12.5px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; }
+.fb[data-state="correct"] .st { color: var(--ok-ink); }
+.fb[data-state="near"] .st { color: var(--warn-ink); }
+.fb[data-state="wrong"] .st { color: var(--bad-ink); }
+.tag { display: inline-block; font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--navy); border: 1px solid var(--accent); vertical-align: middle; }
+.second { border-top: 2px solid var(--rule); margin-top: 24px; padding-top: 20px; }
+.note { border-left: 6px solid var(--accent); background: var(--accent-soft); border-radius: 6px; padding: 8px 12px; margin: 10px 0; font-size: 15px; }
+.bars { margin: 10px 0 6px; }
+.bar { display: flex; align-items: center; gap: 10px; margin: 6px 0; font-size: 14.5px; }
+.bar .nm { flex: 0 0 150px; }
+.bar .tr { flex: 1; background: var(--page); border-radius: 4px; height: 20px; position: relative; }
+.bar .fill { display: block; height: 20px; border-radius: 4px; background: var(--accent); }
+.bar .fill.alt { background: var(--navy); }
+.bar .fill.warn { background: var(--bad-ink); }
+.bar .v { flex: 0 0 74px; text-align: right; }
+
+@media (max-width: 700px) {
+  .rec, .rec tbody { display: block; }
+  .rec thead { position: absolute; left: -9999px; }
+  .rec tr { display: block; border: 1px solid var(--rule); border-radius: 8px; margin: 0 0 10px; padding: 8px 10px; }
+  .rec td { display: block; border: 0; padding: 3px 0; }
+  .rec td[data-label]::before { content: attr(data-label); display: block; font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--accent); }
+  .fields.four { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 480px) {
+  body { font-size: 16px; }
+  main { padding: 16px 16px 40px; }
+  .panel { padding: 20px 16px; }
+  h1 { font-size: 26px; }
+  .btn { width: 100%; }
+  .roles { grid-template-columns: 1fr; }
+  .fields, .fields.two, .fields.four { grid-template-columns: 1fr; }
+  .bar { flex-wrap: wrap; }
+  .bar .nm { flex-basis: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+
+.small{font-size:15px}
+
+</style>
+</head>
+<body>
+<main>
+  <div class="panel">
+    <p class="eyebrow">Skill practice</p>
+    <h1>Test each link before you sense</h1>
+    <p class="lede">An alert is worth what its owner can still do with it. For each candidate below, test four links in order and mark each one met, failed, or unknown. Value is lost at the first broken link. Then rule on whether to sense the risk.</p>
+
+    <dl class="terms">
+      <dt>AI risk sensing</dt><dd>Software that scans operational data and outside event feeds and flags possible disruptions.</dd>
+      <dt>Exposure matched</dt><dd>The alert points to an item, site, or lane the business has tied to a product it feeds.</dd>
+      <dt>Window left</dt><dd>Time remains to act differently: the survival time left after the time the action takes.</dd>
+      <dt>Owner named</dt><dd>A role is named to receive the alert and act on it.</dd>
+      <dt>Decision authorized</dt><dd>That role may take a specific action that changes the outcome.</dd>
+      <dt>False positive for the business</dt><dd>An alert that matches no relevant exposure or decision, even when the event is real.</dd>
+    </dl>
+
+    <p class="small">Mark all four links for each candidate, then choose a ruling. If you rule “sense once a link is fixed,” name the link. Nothing is timed, and you can change any choice and check again.</p>
+
+    <div id="rows"></div>
+
+    <div class="btnrow">
+      <button type="button" class="btn" id="check">Check my rulings</button>
+      <button type="button" class="btn secondary" id="reset">Clear all choices</button>
+    </div>
+    <div id="summary" aria-live="polite"></div>
+
+    <section class="second hidden" id="second" aria-labelledby="second-h">
+      <h2 id="second-h">Name a standing owner</h2>
+      <p>One assumption moves: disruption response now has a standing owner, who may allocate stock and expedite. Switch it on, mark the sprayer lane again, and check all six.</p>
+      <label class="option" for="owner-on" style="max-width:520px">
+        <input type="checkbox" id="owner-on" style="flex:0 0 auto;width:20px;height:20px;margin:3px 0 0;accent-color:var(--accent)">
+        <span>Suppose disruption response now has a standing owner.</span>
+      </label>
+      <p class="small">Illustrative: no such owner exists in the case today.</p>
+      <div id="moved" aria-live="polite"></div>
+    </section>
+
+    <p class="footnote">The company, roles, and candidates in this exercise are fictional case material.</p>
+  </div>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  function byId(id) { return document.getElementById(id); }
+
+  var LINKS = [['exposure', 'Exposure matched'], ['window', 'Window left'], ['owner', 'Owner named'], ['decision', 'Decision authorized']];
+  var MARK = [['', 'Choose'], ['met', 'Met'], ['fails', 'Fails'], ['unknown', 'Unknown']];
+  var RULE = [['', 'Choose'], ['sense', 'Sense'], ['once', 'Sense once a named link is fixed'], ['no', 'Do not sense']];
+  var FIX = [['', 'Which link?'], ['exposure', 'Exposure matched'], ['window', 'Window left'], ['owner', 'Owner named'], ['decision', 'Decision authorized']];
+
+  var ownerNamed = false;
+
+  var ROWS = [
+    { id: 'S1', t: 'Port congestion on the trigger-sprayer lane',
+      ctx: function () { return 'Sprayers have one qualified source and ship by ocean through a West Coast port. The network holds about five weeks without them. After an alert, the options are to allocate what is left and to expedite. ' +
+        (ownerNamed ? 'A standing owner for disruption response is named and may allocate and expedite.' : 'Disruption response has no standing owner; a team is assembled for each event.'); },
+      key: function () { return ownerNamed ? { first: null, rule: 'sense' } : { first: ['owner'], rule: 'once', fix: 'owner' }; },
+      why: function () { return ownerNamed
+        ? 'Correct. With an owner named, every link holds: the lane is mapped, the five weeks leave room to allocate and expedite, and someone may do it. The earlier failing link has moved.'
+        : 'Correct. The lane is mapped and there is time to act, but no one is named to receive the alert. Sense it once disruption response has a standing owner.'; } },
+    { id: 'S2', t: 'Storm tracks at the primary surfactant site',
+      ctx: function () { return 'Surfactants are mapped: the primary supplier holds 70% of volume. The network holds about three weeks without it. The buyer can shift volume to the secondary supplier, which is already shipping and is qualified for up to 40%.'; },
+      key: function () { return { first: null, rule: 'sense' }; },
+      why: function () { return 'Correct. The site is mapped, a qualified alternate is already shipping, the buyer is the owner, and shifting volume is within the buyer’s authority. Every link holds.'; } },
+    { id: 'S3', t: 'Distress scores for corrugate suppliers',
+      ctx: function () { return 'Corrugate suppliers are mapped. Four regional suppliers provide it, and the other three absorb the loss of any one within a week. The category manager would receive the alerts.'; },
+      key: function () { return { first: ['window', 'decision'], rule: 'no' }; },
+      why: function () { return 'Correct. The exposure is covered, so earlier warning would change no decision. Either the window is not applicable or no decision is left to take, and the right design is not to sense it.'; } },
+    { id: 'S4', t: 'Worldwide outage feed with no site filter',
+      ctx: function () { return 'The feed flags every outage reported anywhere. It does not match events to the company’s supplier sites, and no second-tier supplier is mapped.'; },
+      key: function () { return { first: ['exposure'], rule: 'once', fix: 'exposure' }; },
+      why: function () { return 'Correct. An alert that matches no mapped site is a false positive for the business, even when the event is real. The link can be repaired for this feed by matching events to mapped sites, so sense once that is done.'; } },
+    { id: 'S5', t: 'Proposed UV-filter restrictions',
+      ctx: function () { return 'UV filters have one qualified source, and changing source takes about six months of requalification. Notice of a proposed ingredient restriction arrives about twelve months before it would take effect. The procurement director decides supplier selection and can start requalification.'; },
+      key: function () { return { first: null, rule: 'sense' }; },
+      why: function () { return 'Correct. Twelve months of notice outlasts a six-month requalification, the owner is named, and starting requalification is within the owner’s authority. Every link holds.'; } },
+    { id: 'S6', t: 'Monthly macro supply-pressure index',
+      ctx: function () { return 'The index reports one figure for the whole network each month. It is not tied to any item, site, or supplier.'; },
+      key: function () { return { first: ['exposure'], rule: 'no' }; },
+      why: function () { return 'Correct. An aggregate index carries no item or site at any setting, so fixing the exposure link would change what it is. Do not sense it.'; } }
+  ];
+
+  function opts(list) { return list.map(function (o) { return '<option value="' + o[0] + '">' + o[1] + '</option>'; }).join(''); }
+
+  ROWS.forEach(function (r) {
+    var d = document.createElement('div');
+    d.className = 'rowcard';
+    var f = LINKS.map(function (l) {
+      return '<label class="field"><span class="lab">' + l[1] + '</span><select id="' + l[0] + '-' + r.id + '" aria-label="' + l[1] + ' for ' + r.t + '">' + opts(MARK) + '</select></label>';
+    }).join('');
+    d.innerHTML = '<h3><span class="tag">' + r.id + '</span> ' + r.t + '</h3><p class="ctx" id="ctx-' + r.id + '"></p>' +
+      '<div class="fields four">' + f + '</div>' +
+      '<div class="fields two" style="margin-top:10px">' +
+      '<label class="field"><span class="lab">Ruling</span><select id="rule-' + r.id + '" aria-label="Ruling for ' + r.t + '">' + opts(RULE) + '</select></label>' +
+      '<label class="field hidden" id="fixw-' + r.id + '"><span class="lab">Link to fix</span><select id="fix-' + r.id + '" aria-label="Link to fix for ' + r.t + '">' + opts(FIX) + '</select></label>' +
+      '</div><div class="fbbox" id="f-' + r.id + '" aria-live="polite"></div>';
+    byId('rows').appendChild(d);
+    byId('rule-' + r.id).addEventListener('change', function () { syncFix(r); });
+  });
+
+  function paintCtx() { ROWS.forEach(function (r) { byId('ctx-' + r.id).textContent = r.ctx(); }); }
+  function syncFix(r) {
+    var show = byId('rule-' + r.id).value === 'once';
+    byId('fixw-' + r.id).classList.toggle('hidden', !show);
+    if (!show) { byId('fix-' + r.id).value = ''; }
+  }
+  paintCtx();
+
+  function put(box, state, text) {
+    box.innerHTML = '';
+    var d = document.createElement('div');
+    d.className = 'fb';
+    d.setAttribute('data-state', state);
+    var label = state === 'correct' ? 'Correct' : state === 'near' ? 'Near' : state === 'wrong' ? 'Not yet' : 'Incomplete';
+    d.innerHTML = '<span class="st">' + label + '</span>' + text;
+    box.appendChild(d);
+  }
+
+  function wrongRule(r, rule, key) {
+    if (key.rule === 'sense') {
+      return 'Every link holds for this candidate, so withholding sensing gives up an alert someone can act on. First move: test each link in order and see whether any fails.';
+    }
+    if (r.id === 'S1' && rule === 'sense') {
+      return 'An alert that reaches no one authorized to act is acknowledged and left. First move: ask who may act on it, and what they may do.';
+    }
+    if (r.id === 'S1' && rule === 'no') {
+      return 'The lane is mapped and there is time to act. The broken link is one that can be repaired. First move: ask whether the failing link can be fixed without changing what the signal is.';
+    }
+    if (r.id === 'S3') {
+      return 'Earlier detection changes no authorized decision when the exposure is already covered, so no version of this feed is worth building. First move: ask what an owner could do differently on an earlier alert.';
+    }
+    if (r.id === 'S4' && rule === 'sense') {
+      return 'Approving this feed for its volume would buy false positives: events that match no supplier site, acknowledged one by one. First move: ask what share of the alerts could reach a mapped exposure.';
+    }
+    if (r.id === 'S4' && rule === 'no') {
+      return 'The failing link can be repaired for this feed: events can be matched to the sites the business already knows. First move: ask whether the broken link can be fixed without changing what the signal is.';
+    }
+    if (r.id === 'S6') {
+      return 'An aggregate index carries no item or site at any setting. Fixing the exposure link would turn it into a different signal. First move: ask whether the broken link can be fixed without changing what the signal is.';
+    }
+    return 'Test the links in order and find the first that fails. First move: ask whether that link can be repaired without changing what the signal is.';
+  }
+
+  function judge(r) {
+    var m = {};
+    LINKS.forEach(function (l) { m[l[0]] = byId(l[0] + '-' + r.id).value; });
+    var rule = byId('rule-' + r.id).value, fix = byId('fix-' + r.id).value;
+    var blank = !rule || LINKS.some(function (l) { return !m[l[0]]; }) || (rule === 'once' && !fix);
+    if (blank) { return ['blank', 'Mark all four links and choose a ruling' + (rule === 'once' ? ' and the link to fix' : '') + '.']; }
+    var key = r.key();
+
+    var first = null, idx = -1, i;
+    for (i = 0; i < LINKS.length; i += 1) { if (m[LINKS[i][0]] === 'fails') { first = LINKS[i][0]; idx = i; break; } }
+
+    var marksOk;
+    var before = idx === -1 ? LINKS.length : idx;
+    var allMet = true;
+    for (i = 0; i < before; i += 1) { if (m[LINKS[i][0]] !== 'met') { allMet = false; } }
+    if (key.first === null) { marksOk = first === null && allMet; }
+    else { marksOk = first !== null && key.first.indexOf(first) >= 0 && allMet; }
+
+    var ruleOk = rule === key.rule && (rule !== 'once' || fix === key.fix);
+    if (ruleOk && marksOk) { return ['correct', r.why()]; }
+    if (rule !== key.rule) { return ['wrong', wrongRule(r, rule, key)]; }
+    if (rule === 'once' && fix !== key.fix) {
+      return ['near', 'The structure is right: the ruling stands. One element is out of place: the link to fix. Ask which link breaks first when you test them in order.'];
+    }
+    return ['near', 'The structure is right: the ruling stands. One element is out of place: the marks. Value is lost at the first broken link, so every link before it must be met, and where the facts settle a link, “unknown” does not fit. Re-read the facts and test the links in order.'];
+  }
+
+  byId('check').addEventListener('click', function () {
+    var counts = { correct: 0, near: 0, wrong: 0, blank: 0 };
+    ROWS.forEach(function (r) {
+      var res = judge(r);
+      put(byId('f-' + r.id), res[0], res[1]);
+      counts[res[0]] += 1;
+    });
+    var n = ROWS.length, all = counts.correct === n;
+    var text = counts.blank ? 'Candidates still incomplete: ' + counts.blank.toLocaleString('en-US') + '.'
+      : all ? (ownerNamed ? 'Every candidate is correct with a standing owner in place.' : 'Every candidate is correct. Three are worth sensing, one waits on an owner, one waits on site matching, and two are not worth sensing at all.')
+      : counts.correct.toLocaleString('en-US') + ' correct, ' + counts.near.toLocaleString('en-US') + ' near, ' + counts.wrong.toLocaleString('en-US') + ' not yet. Change a choice and check again.';
+    byId('summary').innerHTML = '<div class="fb" data-state="' + (all ? 'correct' : counts.blank ? 'blank' : 'near') + '"><span class="st">Result</span>' + text + '</div>';
+    if (all && !ownerNamed) { byId('second').classList.remove('hidden'); }
+    if (all && ownerNamed) {
+      byId('moved').innerHTML = '<div class="note">One assumption moved, and one ruling moved with it. The sprayer lane went from “sense once an owner is named” to “sense.” The corrugate scores and the macro index did not move, because their failing links were never the owner. The outage feed did not move either, because it still matches no mapped site.</div>';
+    }
+  });
+
+  byId('owner-on').addEventListener('change', function () {
+    ownerNamed = byId('owner-on').checked;
+    paintCtx();
+    byId('f-S1').innerHTML = '';
+    byId('summary').innerHTML = '';
+    byId('moved').innerHTML = '';
+  });
+
+  byId('reset').addEventListener('click', function () {
+    ROWS.forEach(function (r) {
+      LINKS.forEach(function (l) { byId(l[0] + '-' + r.id).value = ''; });
+      byId('rule-' + r.id).value = ''; byId('fix-' + r.id).value = '';
+      byId('f-' + r.id).innerHTML = '';
+      syncFix(r);
+    });
+    byId('summary').innerHTML = '';
+    byId('moved').innerHTML = '';
+    byId('owner-on').checked = false;
+    ownerNamed = false;
+    paintCtx();
+    byId('second').classList.add('hidden');
+  });
+})();
+</script>
+</body>
+</html>

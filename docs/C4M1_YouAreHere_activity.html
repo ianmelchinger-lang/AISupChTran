@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What to change first</title>
+<style>
+:root {
+  --navy: #001d6c;
+  --sky: #d0e2ff;
+  --cobalt: #0043c3;
+  --periwinkle: #78a9ff;
+  --mist: #edf5ff;
+  --white: #ffffff;
+  --ok-ink: #0e6027;
+  --ok-bg: #defbe6;
+  --warn-ink: #5f4500;
+  --warn-bg: #fcf4d6;
+  --bad-ink: #a2191f;
+  --bad-bg: #fff1f1;
+  --ink: var(--navy);
+  --page: var(--mist);
+  --paper: var(--white);
+  --accent: var(--cobalt);
+  --accent-soft: var(--sky);
+  --rule: var(--periwinkle);
+  --on-dark: var(--white);
+}
+
+* { box-sizing: border-box; }
+[hidden], .hidden { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 17px;
+  line-height: 1.55;
+  font-variant-numeric: tabular-nums;
+}
+
+main { max-width: 800px; margin: 0 auto; padding: 32px 24px 56px; }
+
+.panel {
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  padding: 28px;
+}
+
+.eyebrow {
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+h1, h2, h3 { font-weight: 600; line-height: 1.2; margin: 0 0 14px; }
+h1 { font-size: 30px; }
+h2 { font-size: 22px; margin-top: 8px; }
+h3 { font-size: 17px; margin-bottom: 6px; }
+p { margin: 0 0 14px; }
+strong, b { font-weight: 600; }
+
+.terms {
+  margin: 0 0 18px;
+  padding: 14px 16px;
+  background: var(--page);
+  border-left: 4px solid var(--rule);
+  border-radius: 6px;
+  font-size: 15.5px;
+}
+.terms dt { font-weight: 600; margin-top: 8px; }
+.terms dt:first-child { margin-top: 0; }
+.terms dd { margin: 0; }
+
+fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+legend { padding: 0; font-weight: 600; margin-bottom: 10px; }
+
+.option {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  border: 1.5px solid var(--accent);
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+  background: var(--paper);
+  cursor: pointer;
+}
+.option:hover { background: var(--page); }
+.option.selected { background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
+.option:focus-within { outline: 3px solid var(--accent); outline-offset: 2px; }
+.option input[type="radio"] { flex: 0 0 auto; width: 20px; height: 20px; margin: 3px 0 0; accent-color: var(--accent); }
+.option span { display: block; }
+fieldset:disabled .option { cursor: default; }
+fieldset:disabled .option:hover { background: var(--paper); }
+fieldset:disabled .option.selected { background: var(--accent-soft); }
+
+button:focus-visible, select:focus-visible, input:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+.btn {
+  appearance: none;
+  border: 1.5px solid var(--accent);
+  border-radius: 10px;
+  background: var(--accent);
+  color: var(--on-dark);
+  font: inherit;
+  font-weight: 600;
+  min-height: 46px;
+  padding: 10px 22px;
+  cursor: pointer;
+}
+.btn:hover { background: var(--navy); border-color: var(--navy); }
+.btn[disabled] { background: var(--navy); border-color: var(--navy); cursor: default; }
+.btn.secondary { background: var(--paper); color: var(--accent); }
+.btn.secondary:hover { background: var(--accent-soft); border-color: var(--accent); }
+.btnrow { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 16px 0 0; }
+
+.msg { min-height: 1.55em; margin: 10px 0 0; color: var(--bad-ink); font-weight: 600; }
+.hint { margin: 12px 0 0; font-size: 15px; }
+
+.dark { background: var(--navy); color: var(--on-dark); border-radius: 10px; padding: 20px 22px; }
+.dark h2 { color: var(--on-dark); margin-top: 0; }
+.dark p:last-child { margin-bottom: 0; }
+
+.footnote { margin: 18px 0 0; font-size: 14px; }
+ul.facts { margin: 0 0 18px; padding-left: 22px; }
+ul.facts li { margin-bottom: 6px; }
+.prompt { font-weight: 600; margin-top: 22px; }
+
+/* Record table */
+.rec { width: 100%; border-collapse: collapse; font-size: 15px; margin: 0 0 16px; }
+.rec caption { text-align: left; font-weight: 600; padding: 0 0 8px; }
+.rec th, .rec td { text-align: left; vertical-align: top; padding: 8px; border-bottom: 1px solid var(--rule); }
+.rec th {
+  font-size: 12.5px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--accent);
+  border-bottom: 2px solid var(--accent);
+}
+
+/* Reveal */
+#reveal { margin-top: 24px; border-top: 2px solid var(--rule); padding-top: 22px; }
+#reveal:focus, #reveal h2:focus { outline: none; }
+.reveal-in { animation: rise 320ms ease-out both; }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+.echo { background: var(--accent-soft); border-left: 6px solid var(--accent); border-radius: 6px; padding: 12px 14px; margin-bottom: 18px; }
+.echo strong { display: block; margin-bottom: 2px; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
+.scope { margin: 0 0 8px; font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
+.roles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 14px; }
+.role { background: var(--page); border: 1.5px solid var(--accent); border-radius: 10px; padding: 12px 14px; }
+.role h3 { margin: 0 0 4px; font-size: 16px; line-height: 1.3; }
+.role p { margin: 0; font-size: 15px; }
+.capability { margin-top: 22px; }
+
+/* Practice components */
+.lede { font-size: 17px; }
+.card { background: var(--paper); border: 1px solid var(--rule); border-radius: 10px; padding: 16px 18px; margin: 0 0 14px; }
+.card.soft { background: var(--page); }
+.rowcard { border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; margin: 0 0 12px; background: var(--paper); }
+.rowcard h3 { margin: 0 0 4px; font-size: 17px; }
+.ctx { font-size: 15px; margin: 0 0 10px; }
+.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px 12px; }
+.fields.two { grid-template-columns: 1fr 1fr; }
+.fields.four { grid-template-columns: repeat(4, 1fr); }
+.field { display: block; min-width: 0; }
+.lab { display: block; font-size: 13.5px; font-weight: 600; margin: 0 0 3px; }
+select, input[type="number"] {
+  width: 100%; min-height: 44px; padding: 8px 10px; font: inherit; font-size: 15px; color: var(--ink);
+  background: var(--paper); border: 1.5px solid var(--accent); border-radius: 8px;
+}
+.fbbox:empty { display: none; }
+.fb { border-left: 6px solid var(--rule); border-radius: 6px; padding: 8px 12px; margin: 10px 0 0; background: var(--page); font-size: 15px; }
+.fb[data-state="correct"] { border-color: var(--ok-ink); background: var(--ok-bg); }
+.fb[data-state="near"] { border-color: var(--warn-ink); background: var(--warn-bg); }
+.fb[data-state="wrong"] { border-color: var(--bad-ink); background: var(--bad-bg); }
+.fb .st { display: block; font-size: 12.5px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; }
+.fb[data-state="correct"] .st { color: var(--ok-ink); }
+.fb[data-state="near"] .st { color: var(--warn-ink); }
+.fb[data-state="wrong"] .st { color: var(--bad-ink); }
+.tag { display: inline-block; font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--navy); border: 1px solid var(--accent); vertical-align: middle; }
+.second { border-top: 2px solid var(--rule); margin-top: 24px; padding-top: 20px; }
+.note { border-left: 6px solid var(--accent); background: var(--accent-soft); border-radius: 6px; padding: 8px 12px; margin: 10px 0; font-size: 15px; }
+.bars { margin: 10px 0 6px; }
+.bar { display: flex; align-items: center; gap: 10px; margin: 6px 0; font-size: 14.5px; }
+.bar .nm { flex: 0 0 150px; }
+.bar .tr { flex: 1; background: var(--page); border-radius: 4px; height: 20px; position: relative; }
+.bar .fill { display: block; height: 20px; border-radius: 4px; background: var(--accent); }
+.bar .fill.alt { background: var(--navy); }
+.bar .fill.warn { background: var(--bad-ink); }
+.bar .v { flex: 0 0 74px; text-align: right; }
+
+@media (max-width: 700px) {
+  .rec, .rec tbody { display: block; }
+  .rec thead { position: absolute; left: -9999px; }
+  .rec tr { display: block; border: 1px solid var(--rule); border-radius: 8px; margin: 0 0 10px; padding: 8px 10px; }
+  .rec td { display: block; border: 0; padding: 3px 0; }
+  .rec td[data-label]::before { content: attr(data-label); display: block; font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--accent); }
+  .fields.four { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 480px) {
+  body { font-size: 16px; }
+  main { padding: 16px 16px 40px; }
+  .panel { padding: 20px 16px; }
+  h1 { font-size: 26px; }
+  .btn { width: 100%; }
+  .roles { grid-template-columns: 1fr; }
+  .fields, .fields.two, .fields.four { grid-template-columns: 1fr; }
+  .bar { flex-wrap: wrap; }
+  .bar .nm { flex-basis: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+
+.small{font-size:15px}
+
+</style>
+</head>
+<body>
+<main>
+  <div class="panel">
+    <p class="eyebrow">Situation</p>
+    <h1 id="title">What to change first</h1>
+
+    <p>You have been asked to lead supply chain transformation at a manufacturer of household and personal-care consumables. Two disruptions in two years were handled by people working nights. The senior vice president, supply chain, asks what you would change first so that the next disruption goes better.</p>
+
+    <dl class="terms">
+      <dt>Risk register</dt><dd>The list a company keeps of its hazards and how serious each one looks.</dd>
+      <dt>Single qualified source</dt><dd>An item that only one approved supplier can provide.</dd>
+      <dt>Force majeure</dt><dd>A supplier’s formal notice that an event beyond its control prevents it from delivering.</dd>
+    </dl>
+
+    <table class="rec">
+      <caption>Two recent disruptions</caption>
+      <thead>
+        <tr><th scope="col">When</th><th scope="col">What happened</th><th scope="col">What it cost</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td data-label="When">Two summers ago</td>
+          <td data-label="What happened">West Coast port congestion delayed the trigger-sprayer supplier’s shipments by five weeks.</td>
+          <td data-label="What it cost">Home Care fill rate fell to 81% for seven weeks. Air freight cost USD 6.2M.</td>
+        </tr>
+        <tr>
+          <td data-label="When">Last autumn</td>
+          <td data-label="What happened">A Gulf Coast hurricane put the primary surfactant supplier under force majeure for five weeks.</td>
+          <td data-label="What it cost">The secondary supplier covered 40% of the volume. The largest plant ran at 60% for four weeks.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p>Here is what you have learned so far.</p>
+    <ul class="facts">
+      <li>The risk register is a spreadsheet of 64 hazards, kept by finance and insurance. It names no one to decide the response to any hazard, and it was last reviewed fourteen months ago.</li>
+      <li>Disruption response has no standing owner. A team is assembled for each event.</li>
+      <li>Twelve critical items each have a single qualified source. Four suppliers carry them: trigger sprayers, fragrances, aerosol cans, and UV-filter ingredients for sunscreen.</li>
+      <li>The risk and compliance lead proposes AI risk sensing, software that scans outside event feeds and flags possible disruptions, so that the next one is seen sooner.</li>
+    </ul>
+
+    <p class="prompt">Commit to a first move before you read on.</p>
+
+    <form id="commit" novalidate>
+      <fieldset id="choices">
+        <legend>The first move I would make</legend>
+
+        <label class="option" for="pick-a">
+          <input type="radio" name="pick" id="pick-a" value="a">
+          <span>Re-score and re-rank the 64 hazards, so the most serious get attention first.</span>
+        </label>
+        <label class="option" for="pick-b">
+          <input type="radio" name="pick" id="pick-b" value="b">
+          <span>Fund the risk-sensing proposal, so the next disruption is seen sooner.</span>
+        </label>
+        <label class="option" for="pick-c">
+          <input type="radio" name="pick" id="pick-c" value="c">
+          <span>Qualify a second source for each of the twelve single-source items.</span>
+        </label>
+        <label class="option" for="pick-d">
+          <input type="radio" name="pick" id="pick-d" value="d">
+          <span>Hold more inventory of the critical items.</span>
+        </label>
+        <label class="option" for="pick-e">
+          <input type="radio" name="pick" id="pick-e" value="e">
+          <span>I would want to know more before choosing.</span>
+        </label>
+      </fieldset>
+
+      <p class="msg" id="message" role="alert"></p>
+      <button type="submit" class="btn" id="lock">Lock in my choice</button>
+      <p class="hint" id="hint">Once you lock it in, you will see what the situation left out.</p>
+    </form>
+
+    <section id="reveal" tabindex="-1" aria-labelledby="reveal-title" hidden>
+      <div class="echo">
+        <strong>You committed to</strong>
+        <span id="echo-text"></span>
+      </div>
+
+      <h2 id="reveal-title" tabindex="-1">What the choices skipped</h2>
+      <p>Three facts sat behind the situation. Each was true before you chose.</p>
+
+      <p class="scope">Four options. Three facts.</p>
+      <div class="roles">
+        <div class="role">
+          <h3>No one to receive the answer</h3>
+          <p>Neither record says the company learned of the disruption late. Both say the response was put together by hand, because no one held standing authority to decide. A sharper score or an earlier alert reaches the same assembled team.</p>
+        </div>
+        <div class="role">
+          <h3>Some fixes outlast the cover</h3>
+          <p>Cover is how long the network can keep serving demand without an item. For UV filters it is about twelve weeks. Qualifying a new source takes about six months. An alert on the day of failure could not start that fix in time. It had to begin before anything broke.</p>
+        </div>
+        <div class="role">
+          <h3>Two sources are not full cover</h3>
+          <p>The surfactant supplier pair is the case in the company’s own history. The secondary supplier is qualified for up to 40% of volume, and in the hurricane it covered exactly that. The plant still ran at 60% for four weeks. Counting suppliers did not count the gap.</p>
+        </div>
+      </div>
+
+      <p>Each option looked reasonable, and each is a move someone on the team could defend. What they share is the starting point: none asks which decision has to be made, by whom, and by when.</p>
+
+      <h2>What your choice does</h2>
+      <p id="consequence"></p>
+
+      <div class="dark capability">
+        <h2>The capability this depends on</h2>
+        <p>Each option was a sound move on its own. None began by turning an exposure into a decision.</p>
+        <p>That read sorts each exposure by how it reaches the business, names one owner for the decision it calls for, and sets how long the network can hold against how long a fix takes. Anything that takes longer than the cover lasts is decided before anything breaks. It has to be in place before any exposure can be scored, funded, or sensed.</p>
+      </div>
+
+      <p class="footnote">The company, roles, and situation in this exercise are fictional case material.</p>
+    </section>
+  </div>
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  var picks = {
+    a: {
+      label: 'Re-score and re-rank the 64 hazards, so the most serious get attention first.',
+      does: 'A sharper ranking of 64 hazards still leaves each one without a person who decides what to do. Two recent events were handled without one, and new scores would not have changed that. They would also rank a hazard whose fix takes six months beside one whose fix takes a day.'
+    },
+    b: {
+      label: 'Fund the risk-sensing proposal, so the next disruption is seen sooner.',
+      does: 'Sensing would shorten the time between a disruption and your hearing of it. Neither record says hearing was the delay, and the alert would reach the same team assembled by hand. For UV filters, an alert on the day of failure could not start a six-month fix inside twelve weeks of cover.'
+    },
+    c: {
+      label: 'Qualify a second source for each of the twelve single-source items.',
+      does: 'A second source is a real way to close an exposure. Applied to all twelve items at once, the move does not say which need it first, which already have cover, or what a second source qualified for only part of the volume leaves exposed. Surfactants show that last case.'
+    },
+    d: {
+      label: 'Hold more inventory of the critical items.',
+      does: 'Stock is also a real way to close an exposure. Without knowing how long each item’s cover must last against how long recovery takes, you would hold the same amount against a failure that lasts a week and one that lasts six months.'
+    },
+    e: {
+      label: 'I would want to know more before choosing.',
+      does: 'Wanting to know more is a sound instinct. The questions that matter are who decides when a supplier fails, and which fixes take longer than the cover lasts. Nothing in the situation invited either question.'
+    }
+  };
+
+  var form = document.getElementById('commit');
+  var fieldset = document.getElementById('choices');
+  var message = document.getElementById('message');
+  var lockButton = document.getElementById('lock');
+  var hint = document.getElementById('hint');
+  var reveal = document.getElementById('reveal');
+  var revealTitle = document.getElementById('reveal-title');
+  var echoText = document.getElementById('echo-text');
+  var consequence = document.getElementById('consequence');
+  var options = form.querySelectorAll('.option');
+  var inputs = form.querySelectorAll('input[name="pick"]');
+  var committed = null;
+
+  function markSelected() {
+    var i;
+    for (i = 0; i < options.length; i += 1) {
+      var radio = options[i].querySelector('input');
+      if (radio.checked) { options[i].classList.add('selected'); }
+      else { options[i].classList.remove('selected'); }
+    }
+  }
+  function currentPick() {
+    var i;
+    for (i = 0; i < inputs.length; i += 1) { if (inputs[i].checked) { return inputs[i].value; } }
+    return null;
+  }
+  var j;
+  for (j = 0; j < inputs.length; j += 1) {
+    inputs[j].addEventListener('change', function () { message.textContent = ''; markSelected(); });
+  }
+
+  form.addEventListener('submit', function (event) {
+    event.preventDefault();
+    if (committed !== null) { return; }
+    var value = currentPick();
+    if (value === null) { message.textContent = 'Choose one answer to lock in.'; return; }
+
+    committed = value;
+    fieldset.disabled = true;
+    lockButton.disabled = true;
+    lockButton.textContent = 'Choice locked';
+    hint.hidden = true;
+    message.textContent = '';
+
+    echoText.textContent = picks[committed].label;
+    consequence.textContent = picks[committed].does;
+    reveal.hidden = false;
+    reveal.classList.add('reveal-in');
+
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    revealTitle.focus({ preventScroll: true });
+    if (reveal.scrollIntoView) { reveal.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }); }
+  });
+})();
+</script>
+</body>
+</html>

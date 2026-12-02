@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Judge whether each sourcing position is critical</title>
+<style>
+:root {
+  --navy: #001d6c;
+  --sky: #d0e2ff;
+  --cobalt: #0043c3;
+  --periwinkle: #78a9ff;
+  --mist: #edf5ff;
+  --white: #ffffff;
+  --ok-ink: #0e6027;
+  --ok-bg: #defbe6;
+  --warn-ink: #5f4500;
+  --warn-bg: #fcf4d6;
+  --bad-ink: #a2191f;
+  --bad-bg: #fff1f1;
+  --ink: var(--navy);
+  --page: var(--mist);
+  --paper: var(--white);
+  --accent: var(--cobalt);
+  --accent-soft: var(--sky);
+  --rule: var(--periwinkle);
+  --on-dark: var(--white);
+}
+
+* { box-sizing: border-box; }
+[hidden], .hidden { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 17px;
+  line-height: 1.55;
+  font-variant-numeric: tabular-nums;
+}
+
+main { max-width: 800px; margin: 0 auto; padding: 32px 24px 56px; }
+
+.panel {
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  padding: 28px;
+}
+
+.eyebrow {
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+h1, h2, h3 { font-weight: 600; line-height: 1.2; margin: 0 0 14px; }
+h1 { font-size: 30px; }
+h2 { font-size: 22px; margin-top: 8px; }
+h3 { font-size: 17px; margin-bottom: 6px; }
+p { margin: 0 0 14px; }
+strong, b { font-weight: 600; }
+
+.terms {
+  margin: 0 0 18px;
+  padding: 14px 16px;
+  background: var(--page);
+  border-left: 4px solid var(--rule);
+  border-radius: 6px;
+  font-size: 15.5px;
+}
+.terms dt { font-weight: 600; margin-top: 8px; }
+.terms dt:first-child { margin-top: 0; }
+.terms dd { margin: 0; }
+
+fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+legend { padding: 0; font-weight: 600; margin-bottom: 10px; }
+
+.option {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  border: 1.5px solid var(--accent);
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+  background: var(--paper);
+  cursor: pointer;
+}
+.option:hover { background: var(--page); }
+.option.selected { background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
+.option:focus-within { outline: 3px solid var(--accent); outline-offset: 2px; }
+.option input[type="radio"] { flex: 0 0 auto; width: 20px; height: 20px; margin: 3px 0 0; accent-color: var(--accent); }
+.option span { display: block; }
+fieldset:disabled .option { cursor: default; }
+fieldset:disabled .option:hover { background: var(--paper); }
+fieldset:disabled .option.selected { background: var(--accent-soft); }
+
+button:focus-visible, select:focus-visible, input:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+.btn {
+  appearance: none;
+  border: 1.5px solid var(--accent);
+  border-radius: 10px;
+  background: var(--accent);
+  color: var(--on-dark);
+  font: inherit;
+  font-weight: 600;
+  min-height: 46px;
+  padding: 10px 22px;
+  cursor: pointer;
+}
+.btn:hover { background: var(--navy); border-color: var(--navy); }
+.btn[disabled] { background: var(--navy); border-color: var(--navy); cursor: default; }
+.btn.secondary { background: var(--paper); color: var(--accent); }
+.btn.secondary:hover { background: var(--accent-soft); border-color: var(--accent); }
+.btnrow { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 16px 0 0; }
+
+.msg { min-height: 1.55em; margin: 10px 0 0; color: var(--bad-ink); font-weight: 600; }
+.hint { margin: 12px 0 0; font-size: 15px; }
+
+.dark { background: var(--navy); color: var(--on-dark); border-radius: 10px; padding: 20px 22px; }
+.dark h2 { color: var(--on-dark); margin-top: 0; }
+.dark p:last-child { margin-bottom: 0; }
+
+.footnote { margin: 18px 0 0; font-size: 14px; }
+ul.facts { margin: 0 0 18px; padding-left: 22px; }
+ul.facts li { margin-bottom: 6px; }
+.prompt { font-weight: 600; margin-top: 22px; }
+
+/* Record table */
+.rec { width: 100%; border-collapse: collapse; font-size: 15px; margin: 0 0 16px; }
+.rec caption { text-align: left; font-weight: 600; padding: 0 0 8px; }
+.rec th, .rec td { text-align: left; vertical-align: top; padding: 8px; border-bottom: 1px solid var(--rule); }
+.rec th {
+  font-size: 12.5px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--accent);
+  border-bottom: 2px solid var(--accent);
+}
+
+/* Reveal */
+#reveal { margin-top: 24px; border-top: 2px solid var(--rule); padding-top: 22px; }
+#reveal:focus, #reveal h2:focus { outline: none; }
+.reveal-in { animation: rise 320ms ease-out both; }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+.echo { background: var(--accent-soft); border-left: 6px solid var(--accent); border-radius: 6px; padding: 12px 14px; margin-bottom: 18px; }
+.echo strong { display: block; margin-bottom: 2px; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
+.scope { margin: 0 0 8px; font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
+.roles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 14px; }
+.role { background: var(--page); border: 1.5px solid var(--accent); border-radius: 10px; padding: 12px 14px; }
+.role h3 { margin: 0 0 4px; font-size: 16px; line-height: 1.3; }
+.role p { margin: 0; font-size: 15px; }
+.capability { margin-top: 22px; }
+
+/* Practice components */
+.lede { font-size: 17px; }
+.card { background: var(--paper); border: 1px solid var(--rule); border-radius: 10px; padding: 16px 18px; margin: 0 0 14px; }
+.card.soft { background: var(--page); }
+.rowcard { border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; margin: 0 0 12px; background: var(--paper); }
+.rowcard h3 { margin: 0 0 4px; font-size: 17px; }
+.ctx { font-size: 15px; margin: 0 0 10px; }
+.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px 12px; }
+.fields.two { grid-template-columns: 1fr 1fr; }
+.fields.four { grid-template-columns: repeat(4, 1fr); }
+.field { display: block; min-width: 0; }
+.lab { display: block; font-size: 13.5px; font-weight: 600; margin: 0 0 3px; }
+select, input[type="number"] {
+  width: 100%; min-height: 44px; padding: 8px 10px; font: inherit; font-size: 15px; color: var(--ink);
+  background: var(--paper); border: 1.5px solid var(--accent); border-radius: 8px;
+}
+.fbbox:empty { display: none; }
+.fb { border-left: 6px solid var(--rule); border-radius: 6px; padding: 8px 12px; margin: 10px 0 0; background: var(--page); font-size: 15px; }
+.fb[data-state="correct"] { border-color: var(--ok-ink); background: var(--ok-bg); }
+.fb[data-state="near"] { border-color: var(--warn-ink); background: var(--warn-bg); }
+.fb[data-state="wrong"] { border-color: var(--bad-ink); background: var(--bad-bg); }
+.fb .st { display: block; font-size: 12.5px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; }
+.fb[data-state="correct"] .st { color: var(--ok-ink); }
+.fb[data-state="near"] .st { color: var(--warn-ink); }
+.fb[data-state="wrong"] .st { color: var(--bad-ink); }
+.tag { display: inline-block; font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--navy); border: 1px solid var(--accent); vertical-align: middle; }
+.second { border-top: 2px solid var(--rule); margin-top: 24px; padding-top: 20px; }
+.note { border-left: 6px solid var(--accent); background: var(--accent-soft); border-radius: 6px; padding: 8px 12px; margin: 10px 0; font-size: 15px; }
+.bars { margin: 10px 0 6px; }
+.bar { display: flex; align-items: center; gap: 10px; margin: 6px 0; font-size: 14.5px; }
+.bar .nm { flex: 0 0 150px; }
+.bar .tr { flex: 1; background: var(--page); border-radius: 4px; height: 20px; position: relative; }
+.bar .fill { display: block; height: 20px; border-radius: 4px; background: var(--accent); }
+.bar .fill.alt { background: var(--navy); }
+.bar .fill.warn { background: var(--bad-ink); }
+.bar .v { flex: 0 0 74px; text-align: right; }
+
+@media (max-width: 700px) {
+  .rec, .rec tbody { display: block; }
+  .rec thead { position: absolute; left: -9999px; }
+  .rec tr { display: block; border: 1px solid var(--rule); border-radius: 8px; margin: 0 0 10px; padding: 8px 10px; }
+  .rec td { display: block; border: 0; padding: 3px 0; }
+  .rec td[data-label]::before { content: attr(data-label); display: block; font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--accent); }
+  .fields.four { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 480px) {
+  body { font-size: 16px; }
+  main { padding: 16px 16px 40px; }
+  .panel { padding: 20px 16px; }
+  h1 { font-size: 26px; }
+  .btn { width: 100%; }
+  .roles { grid-template-columns: 1fr; }
+  .fields, .fields.two, .fields.four { grid-template-columns: 1fr; }
+  .bar { flex-wrap: wrap; }
+  .bar .nm { flex-basis: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+
+.small{font-size:15px}
+
+</style>
+</head>
+<body>
+<main>
+  <div class="panel">
+    <p class="eyebrow">Skill practice</p>
+    <h1>Judge whether each sourcing position is critical</h1>
+    <p class="lede">A supplier score rates the supplier. Criticality rates what happens if the item stops. For each sourcing position below, mark what a loss would do, whether anything can bridge it, and whether a shared dependency sits beyond the first-tier supplier. Then give a verdict and name the owner.</p>
+
+    <dl class="terms">
+      <dt>Critical</dt><dd>Losing the item would stop or degrade an important product before inventory, substitution, or another qualified source could bridge the loss.</dd>
+      <dt>Bridge</dt><dd>Inventory, a substitute, or a qualified alternate source that can carry the loss.</dd>
+      <dt>Beyond tier 1</dt><dd>The producers behind your supplier. Two suppliers that buy from one producer, or sit in one region, can fail together.</dd>
+      <dt>Not established</dt><dd>The evidence is not in. Someone must go and check before the position can be called.</dd>
+      <dt>Accepted exposure</dt><dd>A risk that a named role has decided in writing to carry.</dd>
+    </dl>
+
+    <p class="note">No critical position below has a recorded acceptance. For raw materials, no category manager is named, and those categories report straight to the procurement director.</p>
+
+    <p class="small">For a critical position, the owner is who recommends and who decides. For any other position, the owner is who records it or who runs the inquiry. Nothing is timed, and you can change any mark and check again.</p>
+
+    <div id="rows"></div>
+
+    <div class="btnrow">
+      <button type="button" class="btn" id="check">Check my verdicts</button>
+      <button type="button" class="btn secondary" id="reset">Clear all marks</button>
+    </div>
+    <div id="summary" aria-live="polite"></div>
+
+    <section class="second hidden" id="second" aria-labelledby="second-h">
+      <h2 id="second-h">Run the inquiry on bottles</h2>
+      <p>One assumption moves: what the inquiry finds behind the two bottle suppliers. Choose an outcome, then mark the bottle position again.</p>
+      <fieldset id="outcome">
+        <legend>The inquiry returns</legend>
+        <label class="option" for="oc-a"><input type="radio" name="oc" id="oc-a" value="shared"><span>Both bottle suppliers buy resin from the same producer.</span></label>
+        <label class="option" for="oc-b"><input type="radio" name="oc" id="oc-b" value="separate"><span>The two bottle suppliers buy resin from separate producers.</span></label>
+      </fieldset>
+      <p class="small">Illustrative: the real inquiry has not been run. Neither outcome is a fact about the case.</p>
+      <div id="rows2"></div>
+      <div class="btnrow"><button type="button" class="btn" id="check2">Check this position</button></div>
+      <div id="summary2" aria-live="polite"></div>
+    </section>
+
+    <p class="footnote">The company, roles, and suppliers in this exercise are fictional case material.</p>
+  </div>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  function byId(id) { return document.getElementById(id); }
+
+  var YNPU = [['', 'Choose'], ['yes', 'Yes'], ['no', 'No'], ['partial', 'Partial'], ['unknown', 'Unknown']];
+  var VERD = [['', 'Choose'], ['critical', 'Critical'], ['notcrit', 'Not critical'], ['notest', 'Not established']];
+  var OWN = [
+    ['', 'Choose'],
+    ['p1', 'Category manager, packaging recommends; procurement director decides'],
+    ['p2', 'No category manager is named; procurement director decides'],
+    ['p3', 'Procurement director'],
+    ['p4', 'Category manager, packaging'],
+    ['p5', 'Buyer recommends; procurement director decides'],
+    ['p6', 'Risk and compliance lead decides']
+  ];
+  var LBL = { cons: 'the consequence mark', bridge: 'the bridge mark', beyond: 'the beyond-tier-1 mark', owner: 'the owner' };
+
+  var ROWS = [
+    { id: 'sup01', t: 'Trigger sprayers',
+      ctx: 'One qualified source. Annual spend is USD 38M. They feed the spray products in Home Care and Premium & Natural. They come from East Asia by ocean through a West Coast port. No qualified alternate exists, and nothing is mapped behind the supplier.',
+      cons: ['yes'], bridge: ['no'], beyond: ['unknown'], verdict: 'critical', owner: ['p1'],
+      why: 'Correct. Losing sprayers stops spray products, nothing qualified can bridge it, and the tier-2 view is blank. The category manager recommends; the procurement director decides whether to qualify, fund, or accept.' },
+    { id: 'sup04', t: 'Fragrances',
+      ctx: 'One source for each proprietary formula. They feed every product line. Replacing a source means reformulating the product. No category manager is named for this category.',
+      cons: ['yes'], bridge: ['no'], beyond: ['unknown'], verdict: 'critical', owner: ['p2'],
+      why: 'Correct. Every line depends on it and reformulation is the only bridge. With no category manager named, the procurement director decides, and the missing recommender is itself a finding.' },
+    { id: 'sup05', t: 'Aerosol cans',
+      ctx: 'One source. Capacity is booked a season ahead. Cans feed the seasonal line, which ships 70% of its volume from March to July.',
+      cons: ['yes'], bridge: ['no'], beyond: ['unknown'], verdict: 'critical', owner: ['p1'],
+      why: 'Correct. A loss at peak stops the seasonal line and no alternate is qualified. The category manager recommends; the procurement director decides.' },
+    { id: 'sup09', t: 'UV-filter ingredients',
+      ctx: 'One source. Changing source needs about six months of internal requalification. The ingredients feed sunscreen, 55% of the seasonal line. No category manager is named for this category.',
+      cons: ['yes'], bridge: ['no'], beyond: ['unknown'], verdict: 'critical', owner: ['p2'],
+      why: 'Correct. Sunscreen stops without it and requalification is the only bridge. With no category manager named, the procurement director decides.' },
+    { id: 'sup0203', t: 'Surfactants',
+      ctx: 'The primary supplier holds 70% of volume and sits on the Gulf Coast. The secondary holds 30%, sits in the Midwest, and is qualified for up to 40% of volume. Both feed Home Care and Personal Care.',
+      cons: ['yes'], bridge: ['partial'], beyond: ['no', 'unknown'], verdict: 'critical', owner: ['p2', 'p3'],
+      why: 'Correct. The second source bridges only the share it is qualified for, so the rest stays exposed. The sites are in different regions, but no second-tier supplier is mapped, so the tier-2 question stays open.' },
+    { id: 'sup08', t: 'Corrugate and cartons',
+      ctx: 'Four regional suppliers. The other three absorb the loss of any one within a week. Corrugate feeds every line.',
+      cons: ['no'], bridge: ['yes'], beyond: null, verdict: 'notcrit', owner: ['p4'],
+      why: 'Correct. A loss is absorbed within a week, so no important product stops. The category manager records the position as not critical. The beyond-tier-1 mark is not scored here, because there is no consequence to carry.' },
+    { id: 'sup07', t: 'PET bottles and preforms',
+      ctx: 'Two suppliers, both regional. Where their resin comes from has not been mapped, and no second-tier supplier is mapped anywhere.',
+      cons: ['yes'], bridge: ['yes'], beyond: ['unknown'], verdict: 'notest', owner: ['p4'],
+      why: 'Correct. Two suppliers look like a bridge, but the shared-producer question is unanswered. The call waits for an inquiry, which the category manager runs.' }
+  ];
+
+  var PET = {
+    shared: { cons: ['yes'], bridge: ['no'], beyond: ['yes'], verdict: 'critical', owner: ['p1'],
+      why: 'Correct for this outcome. Two suppliers behind one producer fail together, so the dual source bridges nothing. The position becomes critical, and the category manager recommends while the procurement director decides.' },
+    separate: { cons: ['yes'], bridge: ['yes'], beyond: ['no'], verdict: 'notcrit', owner: ['p4'],
+      why: 'Correct for this outcome. Separate producers mean one supplier can cover the other, so the position is not critical and the category manager records it. A hold becomes a verdict once the evidence arrives.' }
+  };
+
+  function opts(list) { return list.map(function (o) { return '<option value="' + o[0] + '">' + o[1] + '</option>'; }).join(''); }
+
+  function build(container, rows, pfx) {
+    rows.forEach(function (r) {
+      var d = document.createElement('div');
+      d.className = 'rowcard';
+      var k = pfx + r.id;
+      d.innerHTML =
+        '<h3>' + r.t + '</h3><p class="ctx">' + r.ctx + '</p>' +
+        '<div class="fields">' +
+        '<label class="field"><span class="lab">If it stopped, would an important product stop or degrade?</span><select id="c-' + k + '" aria-label="Consequence for ' + r.t + '">' + opts(YNPU) + '</select></label>' +
+        '<label class="field"><span class="lab">Can inventory, a substitute, or a qualified alternate bridge it?</span><select id="b-' + k + '" aria-label="Bridge for ' + r.t + '">' + opts(YNPU) + '</select></label>' +
+        '<label class="field"><span class="lab">Does a shared dependency sit beyond tier 1?</span><select id="y-' + k + '" aria-label="Shared dependency beyond tier 1 for ' + r.t + '">' + opts(YNPU) + '</select></label>' +
+        '<label class="field"><span class="lab">Verdict</span><select id="v-' + k + '" aria-label="Verdict for ' + r.t + '">' + opts(VERD) + '</select></label>' +
+        '<label class="field"><span class="lab">Owner</span><select id="w-' + k + '" aria-label="Owner for ' + r.t + '">' + opts(OWN) + '</select></label>' +
+        '</div><div class="fbbox" id="f-' + k + '" aria-live="polite"></div>';
+      container.appendChild(d);
+    });
+  }
+
+  function put(box, state, text) {
+    box.innerHTML = '';
+    var d = document.createElement('div');
+    d.className = 'fb';
+    d.setAttribute('data-state', state);
+    var label = state === 'correct' ? 'Correct' : state === 'near' ? 'Near' : state === 'wrong' ? 'Not yet' : 'Incomplete';
+    d.innerHTML = '<span class="st">' + label + '</span>' + text;
+    box.appendChild(d);
+  }
+
+  var GEN_CRIT = 'Criticality comes from consequence and bridge, not from the supplier’s score. First move: ask what happens to the product if this item stops, and what could bridge the loss.';
+
+  function wrongVerdict(r, v) {
+    if (r.id === 'sup0203' && v === 'notcrit') {
+      return 'A second source qualified for up to 40% of volume bridges 40%. The remainder stays exposed, and in the hurricane the plant ran at 60% for four weeks. First move: ask what share the second source can carry.';
+    }
+    if (r.id === 'sup07' && v === 'notcrit') {
+      return 'Two suppliers are a count, not a bridge. Where their resin comes from is not mapped, so they may fail together. First move: ask what both depend on.';
+    }
+    if (r.id === 'sup07' && v === 'critical') {
+      return 'Nothing yet shows the bridge fails. The evidence is missing, not adverse. First move: ask what would have to be true for the two suppliers to fail together, and who can find out.';
+    }
+    if (r.id === 'pet') {
+      return 'The inquiry has returned, so the evidence is no longer missing. First move: ask what the finding does to the bridge, and then what the consequence is if it fails.';
+    }
+    if (r.id === 'sup08') {
+      return 'The other three suppliers absorb the loss of any one within a week, so no important product stops. First move: ask whether the loss reaches a product before the others can cover it.';
+    }
+    return GEN_CRIT;
+  }
+
+  function judge(r, m) {
+    if (!m.c || !m.b || (r.beyond && !m.y) || !m.v || !m.w) { return ['blank', 'Make every mark for this position' + (r.beyond ? '' : ' except the beyond-tier-1 mark, which this position does not need') + '.']; }
+    if (m.v !== r.verdict) { return ['wrong', wrongVerdict(r, m.v)]; }
+    var bad = [];
+    if (r.cons.indexOf(m.c) < 0) { bad.push('cons'); }
+    if (r.bridge.indexOf(m.b) < 0) { bad.push('bridge'); }
+    if (r.beyond && r.beyond.indexOf(m.y) < 0) { bad.push('beyond'); }
+    if (r.owner.indexOf(m.w) < 0) { bad.push('owner'); }
+    if (!bad.length) { return ['correct', r.why]; }
+    var hints = [];
+    bad.forEach(function (b) {
+      if (b === 'owner' && (r.id === 'sup04' || r.id === 'sup09') && m.w === 'p1') {
+        hints.push('the owner. No category manager is named for raw materials, so the procurement director decides and the missing recommender is a finding');
+      } else if (b === 'owner') {
+        hints.push('the owner. Ask who maintains the record and who has the authority to qualify, fund, or accept');
+      } else if (b === 'cons') {
+        hints.push('the consequence mark. Ask what stops, not how often it fails');
+      } else if (b === 'bridge') {
+        hints.push('the bridge mark. Ask how much of the volume a qualified alternate or stock can actually carry');
+      } else {
+        hints.push('the beyond-tier-1 mark. Ask whether anything behind the supplier has been mapped');
+      }
+    });
+    return ['near', 'The structure is right: the verdict stands. ' + (bad.length > 1 ? 'Elements out of place: ' : 'One element is out of place: ') + hints.join('; ') + '.'];
+  }
+
+  function marks(k) {
+    return { c: byId('c-' + k).value, b: byId('b-' + k).value, y: byId('y-' + k).value, v: byId('v-' + k).value, w: byId('w-' + k).value };
+  }
+
+  build(byId('rows'), ROWS, '');
+  build(byId('rows2'), [{ id: 'pet', t: 'PET bottles and preforms (after the inquiry)', ctx: 'Same position as before. Mark it again for the outcome you chose.' }], 'r');
+
+  function summarize(box, n, counts) {
+    var text;
+    if (counts.blank) { text = 'Positions still incomplete: ' + counts.blank.toLocaleString('en-US') + '.'; }
+    else if (counts.correct === n) { text = 'Every position is correct.'; }
+    else { text = counts.correct.toLocaleString('en-US') + ' correct, ' + counts.near.toLocaleString('en-US') + ' near, ' + counts.wrong.toLocaleString('en-US') + ' not yet. Change a mark and check again.'; }
+    var allOk = counts.correct === n;
+    box.innerHTML = '';
+    var d = document.createElement('div');
+    d.className = 'fb';
+    d.setAttribute('data-state', allOk ? 'correct' : counts.blank ? 'blank' : 'near');
+    d.innerHTML = '<span class="st">Result</span>' + text + (allOk ? ' Five positions are critical, one is not, and one waits on an inquiry. A supplier count would have called two of them covered.' : '');
+    box.appendChild(d);
+    return allOk;
+  }
+
+  byId('check').addEventListener('click', function () {
+    var counts = { correct: 0, near: 0, wrong: 0, blank: 0 };
+    ROWS.forEach(function (r) {
+      var res = judge(r, marks(r.id));
+      put(byId('f-' + r.id), res[0], res[1]);
+      counts[res[0]] += 1;
+    });
+    var ok = summarize(byId('summary'), ROWS.length, counts);
+    byId('second').classList.toggle('hidden', !ok);
+  });
+
+  byId('check2').addEventListener('click', function () {
+    var oc = document.querySelector('input[name="oc"]:checked');
+    var box = byId('summary2');
+    if (!oc) { box.innerHTML = '<div class="fb" data-state="blank"><span class="st">Incomplete</span>Choose what the inquiry returned first.</div>'; return; }
+    var key = PET[oc.value];
+    var r = { id: 'pet', cons: key.cons, bridge: key.bridge, beyond: key.beyond, verdict: key.verdict, owner: key.owner, why: key.why };
+    var res = judge(r, marks('rpet'));
+    put(byId('f-rpet'), res[0], res[1]);
+    box.innerHTML = '';
+  });
+
+  byId('reset').addEventListener('click', function () {
+    ROWS.forEach(function (r) {
+      ['c', 'b', 'y', 'v', 'w'].forEach(function (p) { byId(p + '-' + r.id).value = ''; });
+      byId('f-' + r.id).innerHTML = '';
+    });
+    byId('summary').innerHTML = '';
+    byId('second').classList.add('hidden');
+  });
+})();
+</script>
+</body>
+</html>

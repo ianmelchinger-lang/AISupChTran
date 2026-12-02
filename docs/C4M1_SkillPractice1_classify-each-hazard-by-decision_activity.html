@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Turn eight hazards into decisions with owners</title>
+<style>
+:root {
+  --navy: #001d6c;
+  --sky: #d0e2ff;
+  --cobalt: #0043c3;
+  --periwinkle: #78a9ff;
+  --mist: #edf5ff;
+  --white: #ffffff;
+  --ok-ink: #0e6027;
+  --ok-bg: #defbe6;
+  --warn-ink: #5f4500;
+  --warn-bg: #fcf4d6;
+  --bad-ink: #a2191f;
+  --bad-bg: #fff1f1;
+  --ink: var(--navy);
+  --page: var(--mist);
+  --paper: var(--white);
+  --accent: var(--cobalt);
+  --accent-soft: var(--sky);
+  --rule: var(--periwinkle);
+  --on-dark: var(--white);
+}
+
+* { box-sizing: border-box; }
+[hidden], .hidden { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 17px;
+  line-height: 1.55;
+  font-variant-numeric: tabular-nums;
+}
+
+main { max-width: 800px; margin: 0 auto; padding: 32px 24px 56px; }
+
+.panel {
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  padding: 28px;
+}
+
+.eyebrow {
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+h1, h2, h3 { font-weight: 600; line-height: 1.2; margin: 0 0 14px; }
+h1 { font-size: 30px; }
+h2 { font-size: 22px; margin-top: 8px; }
+h3 { font-size: 17px; margin-bottom: 6px; }
+p { margin: 0 0 14px; }
+strong, b { font-weight: 600; }
+
+.terms {
+  margin: 0 0 18px;
+  padding: 14px 16px;
+  background: var(--page);
+  border-left: 4px solid var(--rule);
+  border-radius: 6px;
+  font-size: 15.5px;
+}
+.terms dt { font-weight: 600; margin-top: 8px; }
+.terms dt:first-child { margin-top: 0; }
+.terms dd { margin: 0; }
+
+fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+legend { padding: 0; font-weight: 600; margin-bottom: 10px; }
+
+.option {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  border: 1.5px solid var(--accent);
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+  background: var(--paper);
+  cursor: pointer;
+}
+.option:hover { background: var(--page); }
+.option.selected { background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
+.option:focus-within { outline: 3px solid var(--accent); outline-offset: 2px; }
+.option input[type="radio"] { flex: 0 0 auto; width: 20px; height: 20px; margin: 3px 0 0; accent-color: var(--accent); }
+.option span { display: block; }
+fieldset:disabled .option { cursor: default; }
+fieldset:disabled .option:hover { background: var(--paper); }
+fieldset:disabled .option.selected { background: var(--accent-soft); }
+
+button:focus-visible, select:focus-visible, input:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+.btn {
+  appearance: none;
+  border: 1.5px solid var(--accent);
+  border-radius: 10px;
+  background: var(--accent);
+  color: var(--on-dark);
+  font: inherit;
+  font-weight: 600;
+  min-height: 46px;
+  padding: 10px 22px;
+  cursor: pointer;
+}
+.btn:hover { background: var(--navy); border-color: var(--navy); }
+.btn[disabled] { background: var(--navy); border-color: var(--navy); cursor: default; }
+.btn.secondary { background: var(--paper); color: var(--accent); }
+.btn.secondary:hover { background: var(--accent-soft); border-color: var(--accent); }
+.btnrow { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 16px 0 0; }
+
+.msg { min-height: 1.55em; margin: 10px 0 0; color: var(--bad-ink); font-weight: 600; }
+.hint { margin: 12px 0 0; font-size: 15px; }
+
+.dark { background: var(--navy); color: var(--on-dark); border-radius: 10px; padding: 20px 22px; }
+.dark h2 { color: var(--on-dark); margin-top: 0; }
+.dark p:last-child { margin-bottom: 0; }
+
+.footnote { margin: 18px 0 0; font-size: 14px; }
+ul.facts { margin: 0 0 18px; padding-left: 22px; }
+ul.facts li { margin-bottom: 6px; }
+.prompt { font-weight: 600; margin-top: 22px; }
+
+/* Record table */
+.rec { width: 100%; border-collapse: collapse; font-size: 15px; margin: 0 0 16px; }
+.rec caption { text-align: left; font-weight: 600; padding: 0 0 8px; }
+.rec th, .rec td { text-align: left; vertical-align: top; padding: 8px; border-bottom: 1px solid var(--rule); }
+.rec th {
+  font-size: 12.5px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--accent);
+  border-bottom: 2px solid var(--accent);
+}
+
+/* Reveal */
+#reveal { margin-top: 24px; border-top: 2px solid var(--rule); padding-top: 22px; }
+#reveal:focus, #reveal h2:focus { outline: none; }
+.reveal-in { animation: rise 320ms ease-out both; }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+.echo { background: var(--accent-soft); border-left: 6px solid var(--accent); border-radius: 6px; padding: 12px 14px; margin-bottom: 18px; }
+.echo strong { display: block; margin-bottom: 2px; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
+.scope { margin: 0 0 8px; font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
+.roles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 14px; }
+.role { background: var(--page); border: 1.5px solid var(--accent); border-radius: 10px; padding: 12px 14px; }
+.role h3 { margin: 0 0 4px; font-size: 16px; line-height: 1.3; }
+.role p { margin: 0; font-size: 15px; }
+.capability { margin-top: 22px; }
+
+/* Practice components */
+.lede { font-size: 17px; }
+.card { background: var(--paper); border: 1px solid var(--rule); border-radius: 10px; padding: 16px 18px; margin: 0 0 14px; }
+.card.soft { background: var(--page); }
+.rowcard { border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; margin: 0 0 12px; background: var(--paper); }
+.rowcard h3 { margin: 0 0 4px; font-size: 17px; }
+.ctx { font-size: 15px; margin: 0 0 10px; }
+.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px 12px; }
+.fields.two { grid-template-columns: 1fr 1fr; }
+.fields.four { grid-template-columns: repeat(4, 1fr); }
+.field { display: block; min-width: 0; }
+.lab { display: block; font-size: 13.5px; font-weight: 600; margin: 0 0 3px; }
+select, input[type="number"] {
+  width: 100%; min-height: 44px; padding: 8px 10px; font: inherit; font-size: 15px; color: var(--ink);
+  background: var(--paper); border: 1.5px solid var(--accent); border-radius: 8px;
+}
+.fbbox:empty { display: none; }
+.fb { border-left: 6px solid var(--rule); border-radius: 6px; padding: 8px 12px; margin: 10px 0 0; background: var(--page); font-size: 15px; }
+.fb[data-state="correct"] { border-color: var(--ok-ink); background: var(--ok-bg); }
+.fb[data-state="near"] { border-color: var(--warn-ink); background: var(--warn-bg); }
+.fb[data-state="wrong"] { border-color: var(--bad-ink); background: var(--bad-bg); }
+.fb .st { display: block; font-size: 12.5px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; }
+.fb[data-state="correct"] .st { color: var(--ok-ink); }
+.fb[data-state="near"] .st { color: var(--warn-ink); }
+.fb[data-state="wrong"] .st { color: var(--bad-ink); }
+.tag { display: inline-block; font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--navy); border: 1px solid var(--accent); vertical-align: middle; }
+.second { border-top: 2px solid var(--rule); margin-top: 24px; padding-top: 20px; }
+.note { border-left: 6px solid var(--accent); background: var(--accent-soft); border-radius: 6px; padding: 8px 12px; margin: 10px 0; font-size: 15px; }
+.bars { margin: 10px 0 6px; }
+.bar { display: flex; align-items: center; gap: 10px; margin: 6px 0; font-size: 14.5px; }
+.bar .nm { flex: 0 0 150px; }
+.bar .tr { flex: 1; background: var(--page); border-radius: 4px; height: 20px; position: relative; }
+.bar .fill { display: block; height: 20px; border-radius: 4px; background: var(--accent); }
+.bar .fill.alt { background: var(--navy); }
+.bar .fill.warn { background: var(--bad-ink); }
+.bar .v { flex: 0 0 74px; text-align: right; }
+
+@media (max-width: 700px) {
+  .rec, .rec tbody { display: block; }
+  .rec thead { position: absolute; left: -9999px; }
+  .rec tr { display: block; border: 1px solid var(--rule); border-radius: 8px; margin: 0 0 10px; padding: 8px 10px; }
+  .rec td { display: block; border: 0; padding: 3px 0; }
+  .rec td[data-label]::before { content: attr(data-label); display: block; font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--accent); }
+  .fields.four { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 480px) {
+  body { font-size: 16px; }
+  main { padding: 16px 16px 40px; }
+  .panel { padding: 20px 16px; }
+  h1 { font-size: 26px; }
+  .btn { width: 100%; }
+  .roles { grid-template-columns: 1fr; }
+  .fields, .fields.two, .fields.four { grid-template-columns: 1fr; }
+  .bar { flex-wrap: wrap; }
+  .bar .nm { flex-basis: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+
+.small{font-size:15px}
+
+</style>
+</head>
+<body>
+<main>
+  <div class="panel">
+    <p class="eyebrow">Skill practice</p>
+    <h1>Turn eight hazards into decisions with owners</h1>
+    <p class="lede">A register lists hazards by cause. A decision needs to know how the cause reaches the business. For each hazard below, choose how it reaches the network, the decision someone should take before it happens, and who owns that decision. Hazards that call for the same decision collapse into one line of work.</p>
+
+    <dl class="terms">
+      <dt>Hazard</dt><dd>The event or condition that starts the trouble.</dd>
+      <dt>Failure mechanism</dt><dd>How the trouble reaches the business. Six are in play here:</dd>
+      <dt>Supply</dt><dd>A source or site loses capacity.</dd>
+      <dt>Movement</dt><dd>A lane, port, or carrier stops moving goods.</dd>
+      <dt>Quality</dt><dd>Goods arrive but fail the standard.</dd>
+      <dt>Demand</dt><dd>Demand outruns what the network can supply.</dd>
+      <dt>Information</dt><dd>People lose the data or systems they decide with.</dd>
+      <dt>Authority</dt><dd>No one is clear who may authorize the response.</dd>
+    </dl>
+
+    <p class="small">Choose all three fields for every hazard, then check. Nothing is timed, and you can change any choice and check again.</p>
+
+    <div id="rows"></div>
+
+    <div class="btnrow">
+      <button type="button" class="btn" id="check">Check my classification</button>
+      <button type="button" class="btn secondary" id="reset">Clear all choices</button>
+    </div>
+    <div id="summary" aria-live="polite"></div>
+
+    <section class="second hidden" id="second" aria-labelledby="second-h">
+      <h2 id="second-h">Same cause, new target</h2>
+      <p>One assumption moves: where the cause strikes. Classify these three the same way, and compare each with the row above that it resembles.</p>
+      <div id="rows2"></div>
+      <div class="btnrow"><button type="button" class="btn" id="check2">Check these three</button></div>
+      <div id="summary2" aria-live="polite"></div>
+    </section>
+
+    <p class="footnote">The company, roles, and hazards in this exercise are fictional case material.</p>
+  </div>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  function byId(id) { return document.getElementById(id); }
+
+  var MECH = [['', 'Choose'], ['supply', 'Supply'], ['movement', 'Movement'], ['quality', 'Quality'],
+              ['demand', 'Demand'], ['information', 'Information'], ['authority', 'Authority']];
+
+  // value, label, group (the decision it belongs to)
+  var DECS = [
+    ['', 'Choose', ''],
+    ['d09a', 'Supplier selection (DEC-09): raise the second source’s qualified share', 'DEC-09'],
+    ['d09b', 'Supplier selection (DEC-09): qualify a second source, or approve sole sourcing', 'DEC-09'],
+    ['d09c', 'Supplier selection (DEC-09): set an approved-source rule and start requalification', 'DEC-09'],
+    ['d09d', 'Supplier selection (DEC-09): tighten qualification and inspection', 'DEC-09'],
+    ['d17', 'Resilience investment (DEC-17): buffer stock or an alternate lane', 'DEC-17'],
+    ['d14', 'Disruption response (DEC-14): name a standing owner and a manual fallback', 'DEC-14'],
+    ['d12', 'Allocation under shortage (DEC-12): agree an allocation rule in advance', 'DEC-12'],
+    ['none', 'None: record the acceptance', 'none'],
+    ['x13', 'Transport mode and expedite (DEC-13): expedite when it happens', 'DEC-13'],
+    ['x08', 'Purchase quantity (DEC-08): place a larger order when it happens', 'DEC-08'],
+    ['xasm', 'Assemble a response team when it happens', 'team'],
+    ['xscore', 'Re-score the hazard and review it next year', 'score']
+  ];
+
+  var OWN = [
+    ['', 'Choose'],
+    ['o1', 'Procurement director'],
+    ['o2', 'Category manager, packaging recommends; procurement director decides'],
+    ['o3', 'Procurement director with the finance business partner; senior vice president approves'],
+    ['o4', 'Procurement director with the supplier quality engineer'],
+    ['o5', 'Senior vice president assigns; risk and compliance lead designs the fallback'],
+    ['o6', 'S&OP process lead convenes; key account director and senior vice president decide'],
+    ['o7', 'Category manager, packaging'],
+    ['o8', 'Senior vice president'],
+    ['ox1', 'Finance and insurance'],
+    ['ox2', 'Buyer']
+  ];
+
+  var HINT_MECH = 'Ask how the hazard reaches the network, not what caused it.';
+  var HINT_OWN = 'Ask who has the authority to settle this decision, and who must approve it.';
+  var GEN_WRONG = 'That decision does not fit this row. Ask what the hazard takes from the network, then what one decision, taken before it happens, would change. First move: name what the hazard removes or blocks.';
+
+  var ROWS = [
+    { id: 'H1', t: 'Hurricane at the Gulf Coast surfactant site',
+      ctx: 'The primary surfactant supplier holds 70% of volume. The secondary supplier is qualified for up to 40%.',
+      mech: ['supply'], dec: 'd09a', own: ['o1'],
+      why: 'Correct. A storm that stops the primary site removes a source’s capacity, so the decision is how much volume the second source is qualified to carry. The procurement director owns it.' },
+    { id: 'H2', t: 'West Coast port congestion',
+      ctx: 'Trigger sprayers have one source and ship by ocean through a West Coast port.',
+      mech: ['movement'], dec: 'd17', own: ['o3'],
+      why: 'Correct. The port stops goods moving while the supplier keeps producing, so the decision is a buffer or an alternate lane. The procurement director and the finance partner propose it, and the senior vice president approves.' },
+    { id: 'H3', t: 'Fire at a sole-source packaging plant',
+      ctx: 'Aerosol cans for the seasonal line come from one supplier whose capacity is booked a season ahead.',
+      mech: ['supply'], dec: 'd09b', own: ['o2'],
+      why: 'Correct. A fire at a sole source removes capacity just as the storm did, so it calls for the same kind of decision: qualify a second source, or approve sole sourcing. The category manager recommends, and the procurement director decides.' },
+    { id: 'H4', t: 'Proposed restriction on a UV-filter ingredient',
+      ctx: 'UV filters have one source. Changing source takes about six months of requalification.',
+      mech: ['supply'], dec: 'd09c', own: ['o1'],
+      why: 'Correct. The restriction would take away the only qualified source, and replacing it takes months. The rule and the requalification start now, under the procurement director.' },
+    { id: 'H5', t: 'Botanical lot quality varies',
+      ctx: 'Three small suppliers provide botanical oils and extracts. Quality varies by lot.',
+      mech: ['quality'], dec: 'd09d', own: ['o4'],
+      why: 'Correct. Goods that arrive and fail the standard are a quality problem. Tightening qualification and inspection is a joint call by the procurement director and the supplier quality engineer.' },
+    { id: 'H6', t: 'Ransomware at the third-party logistics provider',
+      ctx: 'One provider runs the Canadian distribution center and parcel shipping for e-commerce. Disruption response has no standing owner today.',
+      mech: ['information'], dec: 'd14', own: ['o5', 'o8'],
+      why: 'Correct. Losing the data and systems people decide with exposes the missing standing owner. The senior vice president names one, and the risk and compliance lead designs the manual fallback.' },
+    { id: 'H7', t: 'Heat wave lifts sunscreen demand past supply',
+      ctx: 'The seasonal line ships 70% of its volume from March to July, and demand follows the weather.',
+      mech: ['demand'], dec: 'd12', own: ['o6'],
+      why: 'Correct. Demand that outruns supply is settled by an allocation rule agreed beforehand. The S&OP process lead convenes, and the key account director and the senior vice president decide.' },
+    { id: 'H8', t: 'Corrugate supplier insolvency',
+      ctx: 'Four regional suppliers provide corrugate. The other three absorb the loss of any one within a week.',
+      mech: ['supply'], dec: 'none', own: ['o7'],
+      why: 'Correct. The other three suppliers absorb the loss of any one within a week, so no decision would change the outcome. The category manager records the acceptance.' }
+  ];
+
+  var ROWS2 = [
+    { id: 'V1', t: 'Fire at the Gulf Coast surfactant site',
+      ctx: 'The cause changes from a storm to a fire. The target is the same primary surfactant site.',
+      mech: ['supply'], dec: 'd09a', own: ['o1'],
+      why: 'Correct, and identical to the hurricane row. A different cause that removes the same capacity calls for the same decision and the same owner.' },
+    { id: 'V2', t: 'Flooding closes the port terminal that handles trigger-sprayer shipments',
+      ctx: 'The supplier’s plant keeps producing. Only the terminal is closed.',
+      mech: ['movement'], dec: 'd17', own: ['o3'],
+      why: 'Correct, and identical to the port-congestion row. Goods stop moving while production continues, so the decision is a buffer or an alternate lane.' },
+    { id: 'V3', t: 'Flooding closes the sole-source aerosol can plant',
+      ctx: 'The same cause as the row above, striking a different target.',
+      mech: ['supply'], dec: 'd09b', own: ['o2'],
+      why: 'Correct, and identical to the packaging-fire row. The same flood now removes a source’s capacity, so the decision changes with the mechanism: qualify a second source or approve sole sourcing.' }
+  ];
+
+  function opts(list) {
+    return list.map(function (o) { return '<option value="' + o[0] + '">' + o[1] + '</option>'; }).join('');
+  }
+
+  function build(container, rows, pfx) {
+    rows.forEach(function (r) {
+      var d = document.createElement('div');
+      d.className = 'rowcard';
+      var key = pfx + r.id;
+      d.innerHTML =
+        '<h3><span class="tag">' + r.id + '</span> ' + r.t + '</h3>' +
+        '<p class="ctx">' + r.ctx + '</p>' +
+        '<div class="fields">' +
+        '<label class="field"><span class="lab">How it reaches the network</span><select id="m-' + key + '" aria-label="How ' + r.t + ' reaches the network">' + opts(MECH) + '</select></label>' +
+        '<label class="field"><span class="lab">Decision to take before it happens</span><select id="d-' + key + '" aria-label="Decision to take before ' + r.t + '">' + opts(DECS.map(function (x) { return [x[0], x[1]]; })) + '</select></label>' +
+        '<label class="field"><span class="lab">Owner</span><select id="o-' + key + '" aria-label="Owner of the decision for ' + r.t + '">' + opts(OWN) + '</select></label>' +
+        '</div><div class="fbbox" id="f-' + key + '" aria-live="polite"></div>';
+      container.appendChild(d);
+    });
+  }
+
+  function groupOf(v) {
+    var i;
+    for (i = 0; i < DECS.length; i += 1) { if (DECS[i][0] === v) { return DECS[i][2]; } }
+    return '';
+  }
+
+  function put(box, state, text) {
+    box.innerHTML = '';
+    var d = document.createElement('div');
+    d.className = 'fb';
+    d.setAttribute('data-state', state);
+    var label = state === 'correct' ? 'Correct' : state === 'near' ? 'Near' : state === 'wrong' ? 'Not yet' : 'Incomplete';
+    d.innerHTML = '<span class="st">' + label + '</span>' + text;
+    box.appendChild(d);
+  }
+
+  function judge(r, m, d, o) {
+    if (!m || !d || !o) { return ['blank', 'Choose all three fields for this hazard.']; }
+    var mOk = r.mech.indexOf(m) >= 0;
+    var oOk = r.own.indexOf(o) >= 0;
+
+    if (d !== r.dec) {
+      if (r.id === 'H8' || r.dec === 'none') {
+        if (d !== 'none') { return ['wrong', 'The other three suppliers absorb the loss of any one within a week, so a decision here buys nothing. First move: ask what the decision would change.']; }
+      }
+      if (d === 'none') { return ['wrong', 'Nothing carries this hazard today: no qualified alternate or buffer covers it. First move: ask what would carry the load if it happened tomorrow.']; }
+      if (d === 'xasm') { return ['wrong', 'Assembling a team when it happens is how the last two disruptions were handled, and people working nights carried both. First move: ask who should already hold the authority before the event.']; }
+      if (d === 'xscore') { return ['wrong', 'A score ranks a hazard. It names no decision and no owner. First move: ask what someone must decide before it happens.']; }
+      if (d === 'x13' || d === 'x08') { return ['wrong', 'That is a response taken after the event, on the event’s timetable. First move: ask what could be settled before the event.']; }
+      return ['wrong', GEN_WRONG];
+    }
+    if (mOk && oOk) { return ['correct', r.why]; }
+    var bad = [];
+    if (!mOk) { bad.push('the mechanism. ' + HINT_MECH); }
+    if (!oOk) { bad.push('the owner. ' + HINT_OWN); }
+    return ['near', 'The structure is right: the decision belongs on this row. One element is out of place: ' + (bad.length === 2 ? 'two. First, ' + bad[0] + ' Second, ' + bad[1] : bad[0])];
+  }
+
+  build(byId('rows'), ROWS, '');
+  build(byId('rows2'), ROWS2, 'v');
+
+  function sel(prefix, key) { return byId(prefix + '-' + key).value; }
+
+  function runSet(rows, pfx, summaryBox, showGroups) {
+    var counts = { correct: 0, near: 0, wrong: 0, blank: 0 };
+    var groups = {};
+    rows.forEach(function (r) {
+      var key = pfx + r.id;
+      var m = sel('m', key), d = sel('d', key), o = sel('o', key);
+      var res = judge(r, m, d, o);
+      put(byId('f-' + key), res[0], res[1]);
+      counts[res[0]] += 1;
+      var g = groupOf(d);
+      if (d && g && g !== 'none') { (groups[g] = groups[g] || []).push(r.id); }
+    });
+    var names = Object.keys(groups);
+    var text;
+    if (counts.blank) {
+      text = 'Rows still incomplete: ' + counts.blank.toLocaleString('en-US') + '.';
+    } else if (counts.correct === rows.length) {
+      text = 'All ' + rows.length.toLocaleString('en-US') + ' rows are correct.';
+    } else {
+      text = counts.correct.toLocaleString('en-US') + ' correct, ' + counts.near.toLocaleString('en-US') + ' near, ' + counts.wrong.toLocaleString('en-US') + ' not yet. Change a choice and check again.';
+    }
+    var extra = '';
+    if (showGroups && !counts.blank) {
+      extra = ' Your choices rest on ' + names.length.toLocaleString('en-US') + ' distinct decision' + (names.length === 1 ? '' : 's') + ': ' +
+        names.map(function (g) { return g + ' (' + groups[g].join(', ') + ')'; }).join('; ') + '.';
+      if (counts.correct === rows.length) {
+        extra += ' Eight hazards collapse to four decisions, and one needs none. Each decision has one owner who can settle it before anything breaks.';
+      }
+    }
+    summaryBox.innerHTML = '';
+    var d2 = document.createElement('div');
+    d2.className = 'fb';
+    d2.setAttribute('data-state', counts.correct === rows.length ? 'correct' : counts.blank ? 'blank' : 'near');
+    d2.innerHTML = '<span class="st">Result</span>' + text + extra;
+    summaryBox.appendChild(d2);
+    return counts.correct === rows.length;
+  }
+
+  byId('check').addEventListener('click', function () {
+    var allOk = runSet(ROWS, '', byId('summary'), true);
+    byId('second').classList.toggle('hidden', !allOk);
+  });
+  byId('check2').addEventListener('click', function () {
+    runSet(ROWS2, 'v', byId('summary2'), false);
+  });
+  byId('reset').addEventListener('click', function () {
+    ROWS.concat(ROWS2).forEach(function (r) {
+      var key = (ROWS2.indexOf(r) >= 0 ? 'v' : '') + r.id;
+      ['m', 'd', 'o'].forEach(function (p) { byId(p + '-' + key).value = ''; });
+      byId('f-' + key).innerHTML = '';
+    });
+    byId('summary').innerHTML = '';
+    byId('summary2').innerHTML = '';
+    byId('second').classList.add('hidden');
+  });
+
+})();
+</script>
+</body>
+</html>

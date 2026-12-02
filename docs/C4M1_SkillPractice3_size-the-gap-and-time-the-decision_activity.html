@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Size the gap and decide when to decide</title>
+<style>
+:root {
+  --navy: #001d6c;
+  --sky: #d0e2ff;
+  --cobalt: #0043c3;
+  --periwinkle: #78a9ff;
+  --mist: #edf5ff;
+  --white: #ffffff;
+  --ok-ink: #0e6027;
+  --ok-bg: #defbe6;
+  --warn-ink: #5f4500;
+  --warn-bg: #fcf4d6;
+  --bad-ink: #a2191f;
+  --bad-bg: #fff1f1;
+  --ink: var(--navy);
+  --page: var(--mist);
+  --paper: var(--white);
+  --accent: var(--cobalt);
+  --accent-soft: var(--sky);
+  --rule: var(--periwinkle);
+  --on-dark: var(--white);
+}
+
+* { box-sizing: border-box; }
+[hidden], .hidden { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 17px;
+  line-height: 1.55;
+  font-variant-numeric: tabular-nums;
+}
+
+main { max-width: 800px; margin: 0 auto; padding: 32px 24px 56px; }
+
+.panel {
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  padding: 28px;
+}
+
+.eyebrow {
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+h1, h2, h3 { font-weight: 600; line-height: 1.2; margin: 0 0 14px; }
+h1 { font-size: 30px; }
+h2 { font-size: 22px; margin-top: 8px; }
+h3 { font-size: 17px; margin-bottom: 6px; }
+p { margin: 0 0 14px; }
+strong, b { font-weight: 600; }
+
+.terms {
+  margin: 0 0 18px;
+  padding: 14px 16px;
+  background: var(--page);
+  border-left: 4px solid var(--rule);
+  border-radius: 6px;
+  font-size: 15.5px;
+}
+.terms dt { font-weight: 600; margin-top: 8px; }
+.terms dt:first-child { margin-top: 0; }
+.terms dd { margin: 0; }
+
+fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+legend { padding: 0; font-weight: 600; margin-bottom: 10px; }
+
+.option {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  border: 1.5px solid var(--accent);
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+  background: var(--paper);
+  cursor: pointer;
+}
+.option:hover { background: var(--page); }
+.option.selected { background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
+.option:focus-within { outline: 3px solid var(--accent); outline-offset: 2px; }
+.option input[type="radio"] { flex: 0 0 auto; width: 20px; height: 20px; margin: 3px 0 0; accent-color: var(--accent); }
+.option span { display: block; }
+fieldset:disabled .option { cursor: default; }
+fieldset:disabled .option:hover { background: var(--paper); }
+fieldset:disabled .option.selected { background: var(--accent-soft); }
+
+button:focus-visible, select:focus-visible, input:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+.btn {
+  appearance: none;
+  border: 1.5px solid var(--accent);
+  border-radius: 10px;
+  background: var(--accent);
+  color: var(--on-dark);
+  font: inherit;
+  font-weight: 600;
+  min-height: 46px;
+  padding: 10px 22px;
+  cursor: pointer;
+}
+.btn:hover { background: var(--navy); border-color: var(--navy); }
+.btn[disabled] { background: var(--navy); border-color: var(--navy); cursor: default; }
+.btn.secondary { background: var(--paper); color: var(--accent); }
+.btn.secondary:hover { background: var(--accent-soft); border-color: var(--accent); }
+.btnrow { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 16px 0 0; }
+
+.msg { min-height: 1.55em; margin: 10px 0 0; color: var(--bad-ink); font-weight: 600; }
+.hint { margin: 12px 0 0; font-size: 15px; }
+
+.dark { background: var(--navy); color: var(--on-dark); border-radius: 10px; padding: 20px 22px; }
+.dark h2 { color: var(--on-dark); margin-top: 0; }
+.dark p:last-child { margin-bottom: 0; }
+
+.footnote { margin: 18px 0 0; font-size: 14px; }
+ul.facts { margin: 0 0 18px; padding-left: 22px; }
+ul.facts li { margin-bottom: 6px; }
+.prompt { font-weight: 600; margin-top: 22px; }
+
+/* Record table */
+.rec { width: 100%; border-collapse: collapse; font-size: 15px; margin: 0 0 16px; }
+.rec caption { text-align: left; font-weight: 600; padding: 0 0 8px; }
+.rec th, .rec td { text-align: left; vertical-align: top; padding: 8px; border-bottom: 1px solid var(--rule); }
+.rec th {
+  font-size: 12.5px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--accent);
+  border-bottom: 2px solid var(--accent);
+}
+
+/* Reveal */
+#reveal { margin-top: 24px; border-top: 2px solid var(--rule); padding-top: 22px; }
+#reveal:focus, #reveal h2:focus { outline: none; }
+.reveal-in { animation: rise 320ms ease-out both; }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+.echo { background: var(--accent-soft); border-left: 6px solid var(--accent); border-radius: 6px; padding: 12px 14px; margin-bottom: 18px; }
+.echo strong { display: block; margin-bottom: 2px; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
+.scope { margin: 0 0 8px; font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
+.roles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 14px; }
+.role { background: var(--page); border: 1.5px solid var(--accent); border-radius: 10px; padding: 12px 14px; }
+.role h3 { margin: 0 0 4px; font-size: 16px; line-height: 1.3; }
+.role p { margin: 0; font-size: 15px; }
+.capability { margin-top: 22px; }
+
+/* Practice components */
+.lede { font-size: 17px; }
+.card { background: var(--paper); border: 1px solid var(--rule); border-radius: 10px; padding: 16px 18px; margin: 0 0 14px; }
+.card.soft { background: var(--page); }
+.rowcard { border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; margin: 0 0 12px; background: var(--paper); }
+.rowcard h3 { margin: 0 0 4px; font-size: 17px; }
+.ctx { font-size: 15px; margin: 0 0 10px; }
+.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px 12px; }
+.fields.two { grid-template-columns: 1fr 1fr; }
+.fields.four { grid-template-columns: repeat(4, 1fr); }
+.field { display: block; min-width: 0; }
+.lab { display: block; font-size: 13.5px; font-weight: 600; margin: 0 0 3px; }
+select, input[type="number"] {
+  width: 100%; min-height: 44px; padding: 8px 10px; font: inherit; font-size: 15px; color: var(--ink);
+  background: var(--paper); border: 1.5px solid var(--accent); border-radius: 8px;
+}
+.fbbox:empty { display: none; }
+.fb { border-left: 6px solid var(--rule); border-radius: 6px; padding: 8px 12px; margin: 10px 0 0; background: var(--page); font-size: 15px; }
+.fb[data-state="correct"] { border-color: var(--ok-ink); background: var(--ok-bg); }
+.fb[data-state="near"] { border-color: var(--warn-ink); background: var(--warn-bg); }
+.fb[data-state="wrong"] { border-color: var(--bad-ink); background: var(--bad-bg); }
+.fb .st { display: block; font-size: 12.5px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; }
+.fb[data-state="correct"] .st { color: var(--ok-ink); }
+.fb[data-state="near"] .st { color: var(--warn-ink); }
+.fb[data-state="wrong"] .st { color: var(--bad-ink); }
+.tag { display: inline-block; font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--navy); border: 1px solid var(--accent); vertical-align: middle; }
+.second { border-top: 2px solid var(--rule); margin-top: 24px; padding-top: 20px; }
+.note { border-left: 6px solid var(--accent); background: var(--accent-soft); border-radius: 6px; padding: 8px 12px; margin: 10px 0; font-size: 15px; }
+.bars { margin: 10px 0 6px; }
+.bar { display: flex; align-items: center; gap: 10px; margin: 6px 0; font-size: 14.5px; }
+.bar .nm { flex: 0 0 150px; }
+.bar .tr { flex: 1; background: var(--page); border-radius: 4px; height: 20px; position: relative; }
+.bar .fill { display: block; height: 20px; border-radius: 4px; background: var(--accent); }
+.bar .fill.alt { background: var(--navy); }
+.bar .fill.warn { background: var(--bad-ink); }
+.bar .v { flex: 0 0 74px; text-align: right; }
+
+@media (max-width: 700px) {
+  .rec, .rec tbody { display: block; }
+  .rec thead { position: absolute; left: -9999px; }
+  .rec tr { display: block; border: 1px solid var(--rule); border-radius: 8px; margin: 0 0 10px; padding: 8px 10px; }
+  .rec td { display: block; border: 0; padding: 3px 0; }
+  .rec td[data-label]::before { content: attr(data-label); display: block; font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--accent); }
+  .fields.four { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 480px) {
+  body { font-size: 16px; }
+  main { padding: 16px 16px 40px; }
+  .panel { padding: 20px 16px; }
+  h1 { font-size: 26px; }
+  .btn { width: 100%; }
+  .roles { grid-template-columns: 1fr; }
+  .fields, .fields.two, .fields.four { grid-template-columns: 1fr; }
+  .bar { flex-wrap: wrap; }
+  .bar .nm { flex-basis: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+
+.small{font-size:15px}
+
+</style>
+</head>
+<body>
+<main>
+  <div class="panel">
+    <p class="eyebrow">Skill practice</p>
+    <h1>Size the gap and decide when to decide</h1>
+    <p class="lede">Average cover hides the item that runs out first. For each exposure below, find the gap between how long recovery takes and how long the network can hold. Then choose when the decision that closes the gap has to be made.</p>
+
+    <dl class="terms">
+      <dt>Time to survive</dt><dd>How long the network keeps serving demand after it loses a supplier or site.</dd>
+      <dt>Time to recover</dt><dd>How long until the lost supplier, site, or lane is back at the capacity needed, or replaced.</dd>
+      <dt>Gap</dt><dd>Recovery time minus survival time, in weeks. If survival lasts longer than recovery, the exposure is covered.</dd>
+      <dt>Closing decision</dt><dd>A decision that raises survival time or cuts recovery time.</dd>
+    </dl>
+
+    <p class="small">All times are in weeks and are given for the same item under the same conditions. Choose a reading for each gap, enter the weeks where a gap exists, and choose the timing. Nothing is timed, and you can change any entry and check again.</p>
+
+    <div id="rows"></div>
+
+    <div class="btnrow">
+      <button type="button" class="btn" id="check">Check my gaps and timing</button>
+      <button type="button" class="btn secondary" id="reset">Clear all entries</button>
+    </div>
+    <div id="summary" aria-live="polite"></div>
+    <div id="avg" aria-live="polite"></div>
+
+    <section class="second hidden" id="second" aria-labelledby="second-h">
+      <h2 id="second-h">Move the execution time</h2>
+      <p>One assumption moves: how long the closing decision takes to execute. Choose an exposure, enter a number of weeks, and watch where the decision falls against survival time. Nothing here is checked.</p>
+      <div class="fields two">
+        <label class="field"><span class="lab">Exposure</span><select id="x-exp"></select></label>
+        <label class="field"><span class="lab">Weeks to execute the closing decision (illustrative)</span><input type="number" id="x-weeks" min="0" max="52" step="1" inputmode="numeric"></label>
+      </div>
+      <p class="small" id="x-note"></p>
+      <div class="bars" id="x-bars" aria-hidden="true"></div>
+      <div class="fb" id="x-out" data-state="blank" aria-live="polite"><span class="st">Reading</span>Enter a number of weeks.</div>
+    </section>
+
+    <p class="footnote">The company, suppliers, and figures in this exercise are fictional case material. Figures on the provisional row may change.</p>
+  </div>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  function byId(id) { return document.getElementById(id); }
+  function n0(n) { return n.toLocaleString('en-US'); }
+  function n1(n) { return n.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 }); }
+
+  var KIND = [['', 'Choose'], ['gap', 'A gap of'], ['covered', 'Covered'], ['unknown', 'Unknown']];
+  var TIME = [['', 'Choose'],
+    ['before', 'Before any disruption'],
+    ['during', 'During the response, with the owner and rule named in advance'],
+    ['both', 'Both: respond within what is qualified, and decide ahead to close the rest'],
+    ['monitor', 'No decision; monitor'],
+    ['estimate', 'Obtain estimates first']];
+
+  var ROWS = [
+    { id: 'EXP-01', t: 'Trigger sprayers', survive: 5, recover: 14, time: 'before',
+      ctx: 'Survive 5 weeks. Recover 14 weeks. One qualified source and no qualified alternate. After a loss, the only responses left are allocating what remains and expediting.',
+      why: 'Correct. Nothing qualified can take the volume inside five weeks, so the closing decision comes before any disruption. The response is limited to allocation and expediting.' },
+    { id: 'EXP-02', t: 'Surfactants, primary supplier', survive: 3, recover: 8, time: 'both',
+      ctx: 'Survive 3 weeks. Recover 8 weeks, at full loss. A qualified second source is already shipping and can take up to 40% of volume. Beyond that, more share must be qualified first.',
+      why: 'Correct. Shifting volume to the qualified second source is a response, up to its 40%. Raising the qualified share is the advance decision that closes the rest. Both need an owner.' },
+    { id: 'EXP-03', t: 'Fragrances', survive: 8, recover: 20, time: 'before', prov: true,
+      ctx: 'Survive 8 weeks. Recover 20 weeks, through reformulation. One source for each proprietary formula, and no qualified alternate. These figures are provisional.',
+      why: 'Correct. Reformulation takes longer than the network can hold, so it can only be arranged beforehand.' },
+    { id: 'EXP-04', t: 'Aerosol cans', survive: 2, surviveOff: 10, recover: 16, time: 'before',
+      ctx: 'Survive 2 weeks at peak and 10 weeks off-peak. Recover 16 weeks. One source, with capacity booked a season ahead. Enter the gap for each condition.',
+      why: 'Correct. The gap is wide at peak and still real off-peak, and the decision has to come before the season starts.' },
+    { id: 'EXP-05', t: 'UV filters', survive: 12, recover: 26, time: 'before',
+      ctx: 'Survive 12 weeks. Recover 26 weeks. One source. Changing source needs about six months of internal requalification.',
+      why: 'Correct. Requalification takes about six months and the network holds twelve weeks, so it cannot start inside a response.' },
+    { id: 'EXP-06', t: 'Corrugate', survive: 2, recover: 1, time: 'monitor',
+      ctx: 'Survive 2 weeks. Recover 1 week. The other three suppliers absorb the loss of any one within a week.',
+      why: 'Correct. Survival already outlasts recovery, so a decision here would change nothing. The record shows monitor.' },
+    { id: 'SUP-07', t: 'PET bottles and preforms', survive: null, recover: null, time: 'estimate',
+      ctx: 'Two regional suppliers. No survival or recovery estimate has been made for this position.',
+      why: 'Correct. With no estimate there is no gap to size. The supply planning manager estimates survival, the category manager estimates recovery, and any number entered now would be a guess.' }
+  ];
+
+  function opts(list) { return list.map(function (o) { return '<option value="' + o[0] + '">' + o[1] + '</option>'; }).join(''); }
+
+  function expected(r) {
+    if (r.survive === null) { return { kind: 'unknown' }; }
+    var g = r.recover - r.survive;
+    if (g <= 0) { return { kind: 'covered' }; }
+    var o = { kind: 'gap', gap: g };
+    if (r.surviveOff !== undefined) { o.gap2 = r.recover - r.surviveOff; }
+    return o;
+  }
+
+  ROWS.forEach(function (r) {
+    var d = document.createElement('div');
+    d.className = 'rowcard';
+    var two = r.surviveOff !== undefined;
+    d.innerHTML =
+      '<h3><span class="tag">' + r.id + '</span> ' + r.t + (r.prov ? ' <span class="tag">provisional</span>' : '') + '</h3>' +
+      '<p class="ctx">' + r.ctx + '</p>' +
+      '<div class="fields">' +
+      '<div class="field"><span class="lab">The gap</span>' +
+      '<select id="k-' + r.id + '" aria-label="Reading of the gap for ' + r.t + '">' + opts(KIND) + '</select>' +
+      '<div class="fields two" style="margin-top:8px">' +
+      '<label class="field"><span class="lab">' + (two ? 'At peak (weeks)' : 'Weeks') + '</span><input type="number" id="g-' + r.id + '" step="1" inputmode="numeric" aria-label="Gap in weeks for ' + r.t + (two ? ' at peak' : '') + '"></label>' +
+      (two ? '<label class="field"><span class="lab">Off-peak (weeks)</span><input type="number" id="h-' + r.id + '" step="1" inputmode="numeric" aria-label="Gap in weeks for ' + r.t + ' off-peak"></label>' : '') +
+      '</div></div>' +
+      '<label class="field"><span class="lab">When the closing decision must be made</span><select id="t-' + r.id + '" aria-label="Timing of the closing decision for ' + r.t + '">' + opts(TIME) + '</select></label>' +
+      '</div><div class="fbbox" id="f-' + r.id + '" aria-live="polite"></div>';
+    byId('rows').appendChild(d);
+  });
+
+  function put(box, state, text) {
+    box.innerHTML = '';
+    var d = document.createElement('div');
+    d.className = 'fb';
+    d.setAttribute('data-state', state);
+    var label = state === 'correct' ? 'Correct' : state === 'near' ? 'Near' : state === 'wrong' ? 'Not yet' : 'Incomplete';
+    d.innerHTML = '<span class="st">' + label + '</span>' + text;
+    box.appendChild(d);
+  }
+
+  function num(id) {
+    var v = byId(id) ? byId(id).value : '';
+    return v === '' ? null : Number(v);
+  }
+
+  // Returns [score, message]; score 2 = right, 1 = partly right, 0 = wrong.
+  function judgeGap(r, kind, a, b) {
+    var e = expected(r);
+    if (e.kind === 'unknown') {
+      if (kind === 'unknown') { return [2, '']; }
+      if (kind === 'gap') { return [0, 'Any number here is a guess, because no survival or recovery estimate exists. First move: ask who can establish both figures.']; }
+      return [0, 'Nothing shows this position is covered, because no survival estimate exists. First move: ask what evidence a “covered” reading would rest on.'];
+    }
+    if (e.kind === 'covered') {
+      if (kind === 'covered') { return [2, '']; }
+      if (kind === 'gap') { return [0, 'Survival (' + n0(r.survive) + ' weeks) lasts longer than recovery (' + n0(r.recover) + ' week), so there is no gap to size. First move: compare the two figures before subtracting.']; }
+      return [0, 'Both figures are given, so the reading is not unknown. First move: compare survival with recovery.'];
+    }
+    if (kind === 'covered') { return [0, 'Recovery (' + n0(r.recover) + ' weeks) outlasts survival, so the exposure is not covered. First move: compare the two figures.']; }
+    if (kind === 'unknown') { return [0, 'Both figures are given, so the gap can be sized. First move: subtract survival from recovery.']; }
+    var msg = [];
+    var okA = a === e.gap;
+    if (!okA) {
+      if (a === -e.gap) { msg.push('The sign is reversed. The gap is recovery minus survival'); }
+      else { msg.push('Recompute the' + (e.gap2 !== undefined ? ' peak' : '') + ' gap as recovery minus survival, for the same condition'); }
+    }
+    if (e.gap2 !== undefined) {
+      var okB = b === e.gap2;
+      if (!okB) { msg.push('Recompute the off-peak gap the same way, using the off-peak survival time'); }
+      if (okA && okB) { return [2, '']; }
+      if (okA || okB) { return [1, 'One of the two gaps is right. ' + msg.join('. ') + '. Both conditions are needed, because an average of the two would hide the peak.']; }
+      return [0, msg.join('. ') + '. First move: subtract survival from recovery under each condition.'];
+    }
+    if (okA) { return [2, '']; }
+    return [0, msg[0] + '. First move: subtract survival from recovery.'];
+  }
+
+  function judgeTime(r, t) {
+    if (t === r.time) { return [2, '']; }
+    if (r.id === 'EXP-02' && t === 'before') {
+      return [1, 'Raising the qualified share ahead is half of it. A qualified second source is already shipping, and shifting volume to it fits inside survival as a response, if its owner and rule are named in advance.'];
+    }
+    if (r.id === 'EXP-02' && t === 'during') {
+      return [1, 'Shifting volume to the qualified second source works as a response, up to its 40%. Beyond that, the gap remains and only an advance decision closes it.'];
+    }
+    if (r.id === 'EXP-06') { return [0, 'Survival already outlasts recovery, so a decision here changes nothing. First move: ask what the decision would change.']; }
+    if (r.id === 'SUP-07') { return [0, 'With no estimate, there is nothing to time a decision against. First move: ask who can supply the two figures.']; }
+    if (r.id === 'EXP-05' && (t === 'during' || t === 'both')) {
+      return [0, 'Requalification takes about six months and the network holds twelve weeks, so it cannot start inside a response. First move: compare the time to execute with the time to survive.'];
+    }
+    if (t === 'monitor' || t === 'estimate') {
+      return [0, 'The gap is real and the figures are known, so monitoring or waiting for estimates leaves it open. First move: ask whether anything already qualified could act inside the survival time.'];
+    }
+    return [0, 'Compare how long the closing decision takes to execute with how long the network survives. First move: ask whether anything already qualified can act inside the survival time.'];
+  }
+
+  function runCheck() {
+    var counts = { correct: 0, near: 0, wrong: 0, blank: 0 };
+    ROWS.forEach(function (r) {
+      var kind = byId('k-' + r.id).value, t = byId('t-' + r.id).value;
+      var a = num('g-' + r.id), b = num('h-' + r.id);
+      var two = r.surviveOff !== undefined;
+      var blank = !kind || !t || (kind === 'gap' && (a === null || (two && b === null)));
+      var box = byId('f-' + r.id);
+      if (blank) { put(box, 'blank', 'Complete the gap and the timing for this exposure.'); counts.blank += 1; return; }
+      var g = judgeGap(r, kind, a, b), tm = judgeTime(r, t);
+      var state;
+      if (g[0] === 2 && tm[0] === 2) { state = 'correct'; put(box, 'correct', r.why); }
+      else {
+        state = (g[0] === 0 && tm[0] === 0) ? 'wrong' : 'near';
+        var parts = [];
+        if (g[0] < 2) { parts.push('The gap. ' + g[1]); }
+        if (tm[0] < 2) { parts.push('The timing. ' + tm[1]); }
+        put(box, state, (state === 'near' ? 'The structure is right. Out of place: ' : '') + parts.join(' '));
+      }
+      counts[state] += 1;
+    });
+    var sb = byId('summary'), all = counts.correct === ROWS.length;
+    var text = counts.blank ? 'Exposures still incomplete: ' + n0(counts.blank) + '.'
+      : all ? 'Every exposure is correct.'
+      : n0(counts.correct) + ' correct, ' + n0(counts.near) + ' near, ' + n0(counts.wrong) + ' not yet. Change an entry and check again.';
+    sb.innerHTML = '<div class="fb" data-state="' + (all ? 'correct' : counts.blank ? 'blank' : 'near') + '"><span class="st">Result</span>' + text + '</div>';
+
+    // What an average hides, computed from the figures above.
+    var six = ROWS.filter(function (r) { return r.survive !== null; });
+    var sv = 0, rc = 0;
+    six.forEach(function (r) { sv += r.survive; rc += r.recover; });
+    var avS = sv / six.length, avR = rc / six.length;
+    byId('avg').innerHTML = '<div class="note"><strong>What an average hides.</strong> Across the six sized exposures, average survival is ' + n1(avS) + ' weeks and average recovery is ' + n1(avR) +
+      ' weeks, an average gap of ' + n1(avR - avS) + ' weeks. That number describes none of them: one exposure is covered, and the cans at peak have a gap of 14 weeks.</div>';
+    byId('second').classList.toggle('hidden', !all);
+  }
+
+  byId('check').addEventListener('click', runCheck);
+  byId('reset').addEventListener('click', function () {
+    ROWS.forEach(function (r) {
+      byId('k-' + r.id).value = ''; byId('t-' + r.id).value = ''; byId('g-' + r.id).value = '';
+      if (byId('h-' + r.id)) { byId('h-' + r.id).value = ''; }
+      byId('f-' + r.id).innerHTML = '';
+    });
+    byId('summary').innerHTML = ''; byId('avg').innerHTML = '';
+    byId('second').classList.add('hidden');
+  });
+
+  // Second pass: move the execution time against survival time. Illustrative, unchecked.
+  var X = [
+    { id: 'EXP-01', n: 'Trigger sprayers', s: 5, r: 14, note: 'A second source would have to be qualified before it could carry any volume.' },
+    { id: 'EXP-02', n: 'Surfactants, primary supplier', s: 3, r: 8, note: 'Beyond the 40% already qualified, more share would have to be qualified.' },
+    { id: 'EXP-03', n: 'Fragrances', s: 8, r: 20, note: 'Replacement means reformulating the product.' },
+    { id: 'EXP-04', n: 'Aerosol cans, at peak', s: 2, r: 16, note: 'Capacity is booked a season ahead.' },
+    { id: 'EXP-05', n: 'UV filters', s: 12, r: 26, note: 'The actual requalification takes about six months. Try that figure first, then shorten it.' }
+  ];
+  var xs = byId('x-exp');
+  xs.innerHTML = X.map(function (x, i) { return '<option value="' + i + '">' + x.id + ' ' + x.n + '</option>'; }).join('');
+  xs.value = '4';
+
+  function drawX() {
+    var x = X[Number(xs.value)];
+    var w = num('x-weeks');
+    byId('x-note').textContent = x.note + ' Time to survive is ' + n0(x.s) + ' weeks, and the break point sits there.';
+    var max = Math.max(x.r, w === null ? 0 : w, x.s);
+    function bar(label, val, cls) {
+      return '<div class="bar"><span class="nm">' + label + '</span><span class="tr"><span class="fill ' + cls + '" style="width:' + Math.round(val / max * 100) + '%"></span></span><span class="v">' + n0(val) + ' wk</span></div>';
+    }
+    var html = bar('Time to survive', x.s, '') + bar('Time to recover', x.r, 'alt');
+    if (w !== null) { html += bar('Time to execute', w, w <= x.s ? '' : 'warn'); }
+    byId('x-bars').innerHTML = html;
+    var out = byId('x-out');
+    if (w === null) { out.setAttribute('data-state', 'blank'); out.innerHTML = '<span class="st">Reading</span>Enter a number of weeks.'; return; }
+    if (w <= x.s) {
+      out.setAttribute('data-state', 'correct');
+      out.innerHTML = '<span class="st">Reading</span>It takes ' + n0(w) + ' weeks to execute and the network holds ' + n0(x.s) + '. It fits inside survival time, so it can be a response decision, provided its owner and rule are named in advance.';
+    } else {
+      out.setAttribute('data-state', 'wrong');
+      out.innerHTML = '<span class="st">Reading</span>It takes ' + n0(w) + ' weeks to execute and the network holds ' + n0(x.s) + ', so it runs ' + n0(w - x.s) + ' weeks past survival. It can only be made before disruption.';
+    }
+  }
+  xs.addEventListener('change', drawX);
+  byId('x-weeks').addEventListener('input', drawX);
+  drawX();
+})();
+</script>
+</body>
+</html>
