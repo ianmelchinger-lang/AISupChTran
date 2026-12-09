@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Three exhibits for one buying decision</title>
+<style>
+:root {
+  --navy: #001d6c;
+  --sky: #d0e2ff;
+  --cobalt: #0043c3;
+  --periwinkle: #78a9ff;
+  --mist: #edf5ff;
+  --white: #ffffff;
+  --ok-ink: #0e6027;
+  --ok-bg: #defbe6;
+  --warn-ink: #5f4500;
+  --warn-bg: #fcf4d6;
+  --bad-ink: #a2191f;
+  --bad-bg: #fff1f1;
+  --ink: #001d6c;
+  --page: #edf5ff;
+  --paper: #ffffff;
+  --accent: #0043c3;
+  --accent-soft: #d0e2ff;
+  --rule: #78a9ff;
+  --on-dark: #ffffff;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 17px;
+  line-height: 1.55;
+  font-variant-numeric: tabular-nums;
+}
+
+main { max-width: 760px; margin: 0 auto; padding: 32px 24px 56px; }
+
+.panel {
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  padding: 28px;
+}
+
+.eyebrow {
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+h1, h2, h3 { font-weight: 600; line-height: 1.2; margin: 0 0 14px; }
+h1 { font-size: 30px; }
+h2 { font-size: 22px; margin-top: 8px; }
+h3 { font-size: 17px; margin-bottom: 8px; }
+
+p { margin: 0 0 14px; }
+strong, b { font-weight: 600; }
+.lede { font-size: 18px; }
+
+.terms {
+  margin: 0 0 18px;
+  padding: 14px 16px;
+  background: var(--page);
+  border-left: 4px solid var(--rule);
+  border-radius: 6px;
+  font-size: 15.5px;
+}
+.terms dt { font-weight: 600; margin-top: 8px; }
+.terms dt:first-child { margin-top: 0; }
+.terms dd { margin: 0; }
+
+.tbl { width: 100%; border-collapse: collapse; font-size: 15px; margin: 0 0 18px; }
+.tbl caption { text-align: left; font-weight: 600; padding: 0 0 8px; }
+.tbl th, .tbl td { text-align: left; vertical-align: top; padding: 7px 10px; border-bottom: 1px solid var(--rule); }
+.tbl th {
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--accent);
+  border-bottom: 2px solid var(--accent);
+}
+.tbl td.n, .tbl th.n { text-align: right; }
+
+ul.facts { margin: 0 0 18px; padding-left: 22px; }
+ul.facts li { margin-bottom: 6px; }
+
+.card {
+  border: 1.5px solid var(--rule);
+  border-radius: 10px;
+  padding: 16px;
+  margin-bottom: 14px;
+  background: var(--paper);
+}
+.card.is-correct { border-color: var(--ok-ink); }
+.card.is-near { border-color: var(--warn-ink); }
+.card.is-wrong { border-color: var(--bad-ink); }
+.card .src { margin: 0 0 4px; font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
+.card .say { margin: 0 0 12px; font-size: 17px; }
+.card .note { margin: 0 0 12px; font-size: 15px; }
+
+.fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.field label, .field .label { display: block; margin-bottom: 4px; font-size: 14px; font-weight: 600; }
+
+select, input[type="number"] {
+  width: 100%;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 9px 10px;
+  font: inherit;
+  font-size: 16px;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1.5px solid var(--accent);
+  border-radius: 8px;
+}
+select:focus-visible, input:focus-visible, button:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+legend { padding: 0; font-weight: 600; margin-bottom: 10px; }
+
+.option {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  border: 1.5px solid var(--accent);
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+  background: var(--paper);
+  cursor: pointer;
+}
+.option:hover { background: var(--page); }
+.option.selected { background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
+.option:focus-within { outline: 3px solid var(--accent); outline-offset: 2px; }
+.option input[type="checkbox"], .option input[type="radio"] {
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  margin: 3px 0 0;
+  accent-color: var(--accent);
+}
+.option span { display: block; flex: 1; min-width: 0; }
+fieldset:disabled .option { cursor: default; }
+fieldset:disabled .option:hover { background: var(--paper); }
+fieldset:disabled .option.selected { background: var(--accent-soft); }
+
+.btn {
+  appearance: none;
+  border: 1.5px solid var(--accent);
+  border-radius: 10px;
+  background: var(--accent);
+  color: var(--on-dark);
+  font: inherit;
+  font-weight: 600;
+  min-height: 46px;
+  padding: 10px 22px;
+  cursor: pointer;
+}
+.btn:hover { background: var(--navy); border-color: var(--navy); }
+.btn[disabled] { background: var(--navy); border-color: var(--navy); cursor: default; }
+.btn.secondary { background: var(--paper); color: var(--accent); }
+.btn.secondary:hover { background: var(--accent-soft); color: var(--navy); border-color: var(--navy); }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 16px; }
+
+.msg { min-height: 1.55em; margin: 10px 0 0; color: var(--bad-ink); font-weight: 600; }
+.hint { margin: 12px 0 0; font-size: 15px; }
+
+.fb {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1.5px solid;
+  font-size: 15px;
+}
+.fb:empty { display: none; }
+.fb .lead { font-weight: 600; }
+.fb-correct { background: var(--ok-bg); border-color: var(--ok-ink); }
+.fb-correct .lead { color: var(--ok-ink); }
+.fb-near { background: var(--warn-bg); border-color: var(--warn-ink); }
+.fb-near .lead { color: var(--warn-ink); }
+.fb-wrong { background: var(--bad-bg); border-color: var(--bad-ink); }
+.fb-wrong .lead { color: var(--bad-ink); }
+
+.summary {
+  margin-top: 18px;
+  padding: 16px 18px;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  border-left: 6px solid var(--accent);
+}
+.summary p:last-child { margin-bottom: 0; }
+
+.second { margin-top: 28px; padding-top: 22px; border-top: 2px dashed var(--rule); }
+.section { margin-top: 26px; padding-top: 20px; border-top: 2px solid var(--rule); }
+
+.dark {
+  background: var(--navy);
+  color: var(--on-dark);
+  border-radius: 10px;
+  padding: 20px 22px;
+}
+.dark h2 { color: var(--on-dark); margin-top: 0; }
+.dark p:last-child { margin-bottom: 0; }
+
+.footnote { margin: 22px 0 0; font-size: 14px; }
+
+@media (max-width: 480px) {
+  body { font-size: 16px; }
+  main { padding: 16px 16px 40px; }
+  .panel { padding: 20px 16px; }
+  h1 { font-size: 26px; }
+  .fields { grid-template-columns: 1fr; }
+  .btn { width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+
+.exhibit { border: 1.5px solid var(--rule); border-radius: 10px; padding: 16px; margin-bottom: 16px; background: var(--paper); }
+.exhibit h3 { margin-bottom: 6px; }
+.exhibit .what { margin: 0 0 12px; font-size: 16px; }
+#reveal { margin-top: 24px; border-top: 2px solid var(--rule); padding-top: 22px; }
+#reveal:focus, #reveal h2:focus { outline: none; }
+.reveal-in { animation: rise 320ms ease-out both; }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+.echo { background: var(--accent-soft); border-left: 6px solid var(--accent); border-radius: 6px; padding: 12px 14px; margin-bottom: 18px; }
+.echo strong { display: block; margin-bottom: 4px; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
+.echo ul { margin: 0; padding-left: 20px; }
+.roles { display: grid; grid-template-columns: 1fr; gap: 12px; margin-bottom: 14px; }
+.role { background: var(--page); border: 1.5px solid var(--accent); border-radius: 10px; padding: 14px 16px; }
+.role h3 { margin: 0 0 6px; font-size: 17px; line-height: 1.3; }
+.role p { margin: 0 0 8px; font-size: 15.5px; }
+.role p:last-child { margin-bottom: 0; }
+.role .lab { font-weight: 600; }
+.role .yours { padding-top: 8px; border-top: 1px solid var(--rule); }
+.capability { margin-top: 22px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="panel">
+    <p class="eyebrow">Situation</p>
+    <h1>Three exhibits for one buying decision</h1>
+
+    <p>You lead supply chain transformation at a manufacturer of household consumables. Before the season starts, the buyer must decide how to buy aerosol cans for the Seasonal &amp; Outdoor line: build stock ahead of the season, or keep buying weekly. One supplier makes the cans, and its capacity is booked a season ahead. If cans run short, the company shares them out under a rule that nobody has tested.</p>
+
+    <p>Three exhibits have reached your desk. Each comes from a credible colleague, and each has been offered as a reason to act.</p>
+
+    <dl class="terms">
+      <dt>Scenario model</dt><dd>A computer model of the network that calculates service, cost, and inventory under conditions the user sets.</dd>
+      <dt>Risk-sensing tool</dt><dd>Software that scans news and event feeds and raises a flag when it sees signs of a supplier disruption.</dd>
+      <dt>Steer</dt><dd>Let the exhibit set the buying choice.</dd>
+      <dt>Inform</dt><dd>Let the exhibit shape the question, and hold it to what it was tested against.</dd>
+      <dt>Set aside</dt><dd>Leave the exhibit out of this decision.</dd>
+    </dl>
+
+    <p class="prompt"><strong>How far should each exhibit steer the can-buying decision? Rate all three before you read on.</strong></p>
+
+    <form id="commit" novalidate>
+      <div class="exhibit">
+        <fieldset id="set-a">
+          <legend>The annual plan’s base case</legend>
+          <p class="what">The annual plan carries one case: every supplier delivers. Each function has reviewed and signed it, and it is presented as the most likely year.</p>
+          <label class="option" for="a-steer"><input type="radio" name="a" id="a-steer" value="steer"><span>Steer the buying choice</span></label>
+          <label class="option" for="a-inform"><input type="radio" name="a" id="a-inform" value="inform"><span>Inform it, held to what it was tested against</span></label>
+          <label class="option" for="a-aside"><input type="radio" name="a" id="a-aside" value="aside"><span>Set it aside</span></label>
+        </fieldset>
+      </div>
+
+      <div class="exhibit">
+        <fieldset id="set-b">
+          <legend>The scenario model proposal</legend>
+          <p class="what">A vendor proposes a scenario model for the network and says it can “simulate any disruption.” The vendor fitted it to the last two years of company data, and it matches both years to the percent.</p>
+          <label class="option" for="b-steer"><input type="radio" name="b" id="b-steer" value="steer"><span>Steer the buying choice</span></label>
+          <label class="option" for="b-inform"><input type="radio" name="b" id="b-inform" value="inform"><span>Inform it, held to what it was tested against</span></label>
+          <label class="option" for="b-aside"><input type="radio" name="b" id="b-aside" value="aside"><span>Set it aside</span></label>
+        </fieldset>
+      </div>
+
+      <div class="exhibit">
+        <fieldset id="set-c">
+          <legend>The risk-sensing trial summary</legend>
+          <p class="what">A risk-sensing tool ran for eight weeks across the company’s strategic suppliers. The summary reports “14 risk events detected in eight weeks,” and the vendor’s addendum reports 95% accuracy.</p>
+          <label class="option" for="c-steer"><input type="radio" name="c" id="c-steer" value="steer"><span>Steer the buying choice</span></label>
+          <label class="option" for="c-inform"><input type="radio" name="c" id="c-inform" value="inform"><span>Inform it, held to what it was tested against</span></label>
+          <label class="option" for="c-aside"><input type="radio" name="c" id="c-aside" value="aside"><span>Set it aside</span></label>
+        </fieldset>
+      </div>
+
+      <p class="msg" id="message" role="alert"></p>
+      <button type="submit" class="btn" id="lock">Lock in my ratings</button>
+      <p class="hint" id="hint">Once you lock them in, you will see what each exhibit was tested against.</p>
+    </form>
+
+    <section id="reveal" tabindex="-1" aria-labelledby="reveal-title" hidden>
+      <div class="echo">
+        <strong>You committed to</strong>
+        <ul id="echo-list"></ul>
+      </div>
+
+      <h2 id="reveal-title" tabindex="-1">What each exhibit was tested against</h2>
+      <p>Each exhibit was credible. Each was also tested against something other than what the can-buying decision needs.</p>
+      <div class="roles" id="roles"></div>
+
+      <div class="dark capability">
+        <h2>The capability this depends on</h2>
+        <p>Each exhibit made a different kind of claim: a case called likely, a model’s reach, a count of detections. Each rating above was a reasonable move inside one exhibit. None began by asking what the buying decision needs.</p>
+        <p>That capability has three parts. The first is telling what a forward-looking claim actually claims, and what evidence would show it wrong. The second is building the few conditions that would change a named decision, such as the delay at which weekly buying fails. The third is judging each tool by the evidence its claim requires, including ruling “do not proceed” when the evidence falls short. The result is a short record: the decision, the conditions worth planning against, and a ruling on each tool.</p>
+      </div>
+
+      <p class="footnote">The company, roles, and figures in this exercise are fictional case material.</p>
+    </section>
+  </div>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) { n.className = cls; }
+    if (text !== undefined) { n.textContent = text; }
+    return n;
+  }
+  function byId(id) { return document.getElementById(id); }
+  function opt(value, text) {
+    var o = document.createElement('option');
+    o.value = value;
+    o.textContent = text;
+    return o;
+  }
+  function fmt(n, d) {
+    return Number(n).toLocaleString('en-US', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 });
+  }
+  function result(state, text) { return { state: state, text: text }; }
+  function show(box, r) {
+    box.className = 'fb fb-' + r.state;
+    box.textContent = '';
+    var lead = r.state === 'correct' ? 'Correct.' : (r.state === 'near' ? 'Close.' : 'Not yet.');
+    box.appendChild(el('span', 'lead', lead));
+    box.appendChild(document.createTextNode(' ' + r.text));
+  }
+  function clear(box) { box.className = 'fb'; box.textContent = ''; }
+  function selectOf(id, pairs, label) {
+    var s = document.createElement('select');
+    s.id = id;
+    pairs.forEach(function (p) { s.appendChild(opt(p[0], p[1])); });
+    return s;
+  }
+  function field(id, labelText, control) {
+    var f = el('div', 'field');
+    var l = el('label', '', labelText);
+    l.setAttribute('for', id);
+    f.appendChild(l);
+    f.appendChild(control);
+    return f;
+  }
+  function num(input) {
+    var v = input.value.trim();
+    return v === '' ? NaN : parseFloat(v);
+  }
+
+
+  var LABELS = { steer: 'Steer the buying choice', inform: 'Inform it, held to what it was tested against', aside: 'Set it aside' };
+
+  var EXH = [
+    { k: 'a', name: 'The annual plan’s base case',
+      tested: 'The planning cycle. Each function reviewed and signed it. It states one condition, every supplier delivers, and labels that condition most likely. No one estimated a probability for it.',
+      needs: 'The conditions under which weekly buying would fail, and the condition that would change the purchase.',
+      says: {
+        steer: 'The choice would follow a case in which the question never arises. A plan can be one coherent number and still leave out the condition that decides the purchase.',
+        inform: 'That holds up as a starting point. The case is real and every function signed it. Called a baseline, with no claim about how likely it is, it stays useful.',
+        aside: 'The case belongs in the work after all. It is the plan the company runs if nothing goes wrong, and every other condition is read against it.'
+      } },
+    { k: 'b', name: 'The scenario model proposal',
+      tested: 'A fit to the last two years of company data. Both years were calm, with no supplier loss at peak. It has not been run against either past disruption, the port congestion or the hurricane.',
+      needs: 'Evidence that the model reproduces what a supply loss does to service for cans and sprayers, including the rule for sharing out scarce stock and the can supplier’s seasonal booking.',
+      says: {
+        steer: 'A match to two calm years shows the model reproduces calm years. It says nothing about how the network behaves when a supplier stops.',
+        inform: 'A sound posture if you first ask what the model was validated for. It can calculate the consequences of conditions you set. It cannot say how likely those conditions are.',
+        aside: 'Setting it aside for now is defensible, though it may be too early to rule it out. A model that reproduces a past disruption it was not fitted to could earn a narrow use.'
+      } },
+    { k: 'c', name: 'The risk-sensing trial summary',
+      tested: 'A count of what the tool raised over eight weeks. The summary does not say how many flags concerned a supplier the company uses, or whether a real delay went unflagged, and it does not set the result against the floor the company wrote down before the trial.',
+      needs: 'A warning that arrives in time for the one supplier whose delay would change the buying, and a way to tell its alerts from noise.',
+      says: {
+        steer: 'A count of detections is not a count of useful warnings. Steering on it would put a purchase on a figure that cannot show misses or false alarms.',
+        inform: 'Reasonable, if what informs you is the question it raises: what happened that the tool did not flag?',
+        aside: 'A fair instinct. The trial still holds a record of hits and misses, and that record can be read for what the tool did and did not catch.'
+      } }
+  ];
+
+  var form = byId('commit');
+  var lockButton = byId('lock');
+  var message = byId('message');
+  var hint = byId('hint');
+  var reveal = byId('reveal');
+  var revealTitle = byId('reveal-title');
+  var options = form.querySelectorAll('.option');
+  var committed = false;
+
+  function pick(k) {
+    var inputs = form.querySelectorAll('input[name="' + k + '"]');
+    var i;
+    for (i = 0; i < inputs.length; i += 1) { if (inputs[i].checked) { return inputs[i].value; } }
+    return null;
+  }
+
+  function markSelected() {
+    var i;
+    for (i = 0; i < options.length; i += 1) {
+      var r = options[i].querySelector('input');
+      if (r.checked) { options[i].classList.add('selected'); } else { options[i].classList.remove('selected'); }
+    }
+  }
+
+  var radios = form.querySelectorAll('input[type="radio"]');
+  var j;
+  for (j = 0; j < radios.length; j += 1) {
+    radios[j].addEventListener('change', function () { message.textContent = ''; markSelected(); });
+  }
+
+  form.addEventListener('submit', function (event) {
+    event.preventDefault();
+    if (committed) { return; }
+    var missing = EXH.filter(function (x) { return pick(x.k) === null; });
+    if (missing.length) {
+      message.textContent = 'Rate every exhibit to lock in. Still open: ' + missing.map(function (x) { return x.name.toLowerCase(); }).join('; ') + '.';
+      return;
+    }
+    committed = true;
+    form.querySelectorAll('fieldset').forEach(function (f) { f.disabled = true; });
+    lockButton.disabled = true;
+    lockButton.textContent = 'Ratings locked';
+    hint.hidden = true;
+    message.textContent = '';
+
+    var list = byId('echo-list');
+    var roles = byId('roles');
+    EXH.forEach(function (x) {
+      var v = pick(x.k);
+      var li = el('li', '', x.name + ': ' + LABELS[v].toLowerCase() + '.');
+      list.appendChild(li);
+
+      var card = el('div', 'role');
+      card.appendChild(el('h3', '', x.name));
+      var p1 = el('p');
+      p1.appendChild(el('span', 'lab', 'Tested against: '));
+      p1.appendChild(document.createTextNode(x.tested));
+      var p2 = el('p');
+      p2.appendChild(el('span', 'lab', 'The decision needs: '));
+      p2.appendChild(document.createTextNode(x.needs));
+      var p3 = el('p', 'yours');
+      p3.appendChild(el('span', 'lab', 'Your rating, ' + LABELS[v].toLowerCase() + ': '));
+      p3.appendChild(document.createTextNode(x.says[v]));
+      card.appendChild(p1);
+      card.appendChild(p2);
+      card.appendChild(p3);
+      roles.appendChild(card);
+    });
+
+    reveal.hidden = false;
+    reveal.classList.add('reveal-in');
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    revealTitle.focus({ preventScroll: true });
+    if (reveal.scrollIntoView) { reveal.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }); }
+  });
+})();
+</script>
+</body>
+</html>

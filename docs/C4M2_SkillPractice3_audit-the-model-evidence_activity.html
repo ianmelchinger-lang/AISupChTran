@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audit the model evidence</title>
+<style>
+:root {
+  --navy: #001d6c;
+  --sky: #d0e2ff;
+  --cobalt: #0043c3;
+  --periwinkle: #78a9ff;
+  --mist: #edf5ff;
+  --white: #ffffff;
+  --ok-ink: #0e6027;
+  --ok-bg: #defbe6;
+  --warn-ink: #5f4500;
+  --warn-bg: #fcf4d6;
+  --bad-ink: #a2191f;
+  --bad-bg: #fff1f1;
+  --ink: #001d6c;
+  --page: #edf5ff;
+  --paper: #ffffff;
+  --accent: #0043c3;
+  --accent-soft: #d0e2ff;
+  --rule: #78a9ff;
+  --on-dark: #ffffff;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 17px;
+  line-height: 1.55;
+  font-variant-numeric: tabular-nums;
+}
+
+main { max-width: 760px; margin: 0 auto; padding: 32px 24px 56px; }
+
+.panel {
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  padding: 28px;
+}
+
+.eyebrow {
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+h1, h2, h3 { font-weight: 600; line-height: 1.2; margin: 0 0 14px; }
+h1 { font-size: 30px; }
+h2 { font-size: 22px; margin-top: 8px; }
+h3 { font-size: 17px; margin-bottom: 8px; }
+
+p { margin: 0 0 14px; }
+strong, b { font-weight: 600; }
+.lede { font-size: 18px; }
+
+.terms {
+  margin: 0 0 18px;
+  padding: 14px 16px;
+  background: var(--page);
+  border-left: 4px solid var(--rule);
+  border-radius: 6px;
+  font-size: 15.5px;
+}
+.terms dt { font-weight: 600; margin-top: 8px; }
+.terms dt:first-child { margin-top: 0; }
+.terms dd { margin: 0; }
+
+.tbl { width: 100%; border-collapse: collapse; font-size: 15px; margin: 0 0 18px; }
+.tbl caption { text-align: left; font-weight: 600; padding: 0 0 8px; }
+.tbl th, .tbl td { text-align: left; vertical-align: top; padding: 7px 10px; border-bottom: 1px solid var(--rule); }
+.tbl th {
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--accent);
+  border-bottom: 2px solid var(--accent);
+}
+.tbl td.n, .tbl th.n { text-align: right; }
+
+ul.facts { margin: 0 0 18px; padding-left: 22px; }
+ul.facts li { margin-bottom: 6px; }
+
+.card {
+  border: 1.5px solid var(--rule);
+  border-radius: 10px;
+  padding: 16px;
+  margin-bottom: 14px;
+  background: var(--paper);
+}
+.card.is-correct { border-color: var(--ok-ink); }
+.card.is-near { border-color: var(--warn-ink); }
+.card.is-wrong { border-color: var(--bad-ink); }
+.card .src { margin: 0 0 4px; font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
+.card .say { margin: 0 0 12px; font-size: 17px; }
+.card .note { margin: 0 0 12px; font-size: 15px; }
+
+.fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.field label, .field .label { display: block; margin-bottom: 4px; font-size: 14px; font-weight: 600; }
+
+select, input[type="number"] {
+  width: 100%;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 9px 10px;
+  font: inherit;
+  font-size: 16px;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1.5px solid var(--accent);
+  border-radius: 8px;
+}
+select:focus-visible, input:focus-visible, button:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+legend { padding: 0; font-weight: 600; margin-bottom: 10px; }
+
+.option {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  border: 1.5px solid var(--accent);
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+  background: var(--paper);
+  cursor: pointer;
+}
+.option:hover { background: var(--page); }
+.option.selected { background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
+.option:focus-within { outline: 3px solid var(--accent); outline-offset: 2px; }
+.option input[type="checkbox"], .option input[type="radio"] {
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  margin: 3px 0 0;
+  accent-color: var(--accent);
+}
+.option span { display: block; flex: 1; min-width: 0; }
+fieldset:disabled .option { cursor: default; }
+fieldset:disabled .option:hover { background: var(--paper); }
+fieldset:disabled .option.selected { background: var(--accent-soft); }
+
+.btn {
+  appearance: none;
+  border: 1.5px solid var(--accent);
+  border-radius: 10px;
+  background: var(--accent);
+  color: var(--on-dark);
+  font: inherit;
+  font-weight: 600;
+  min-height: 46px;
+  padding: 10px 22px;
+  cursor: pointer;
+}
+.btn:hover { background: var(--navy); border-color: var(--navy); }
+.btn[disabled] { background: var(--navy); border-color: var(--navy); cursor: default; }
+.btn.secondary { background: var(--paper); color: var(--accent); }
+.btn.secondary:hover { background: var(--accent-soft); color: var(--navy); border-color: var(--navy); }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 16px; }
+
+.msg { min-height: 1.55em; margin: 10px 0 0; color: var(--bad-ink); font-weight: 600; }
+.hint { margin: 12px 0 0; font-size: 15px; }
+
+.fb {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1.5px solid;
+  font-size: 15px;
+}
+.fb:empty { display: none; }
+.fb .lead { font-weight: 600; }
+.fb-correct { background: var(--ok-bg); border-color: var(--ok-ink); }
+.fb-correct .lead { color: var(--ok-ink); }
+.fb-near { background: var(--warn-bg); border-color: var(--warn-ink); }
+.fb-near .lead { color: var(--warn-ink); }
+.fb-wrong { background: var(--bad-bg); border-color: var(--bad-ink); }
+.fb-wrong .lead { color: var(--bad-ink); }
+
+.summary {
+  margin-top: 18px;
+  padding: 16px 18px;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  border-left: 6px solid var(--accent);
+}
+.summary p:last-child { margin-bottom: 0; }
+
+.second { margin-top: 28px; padding-top: 22px; border-top: 2px dashed var(--rule); }
+.section { margin-top: 26px; padding-top: 20px; border-top: 2px solid var(--rule); }
+
+.dark {
+  background: var(--navy);
+  color: var(--on-dark);
+  border-radius: 10px;
+  padding: 20px 22px;
+}
+.dark h2 { color: var(--on-dark); margin-top: 0; }
+.dark p:last-child { margin-bottom: 0; }
+
+.footnote { margin: 22px 0 0; font-size: 14px; }
+
+@media (max-width: 480px) {
+  body { font-size: 16px; }
+  main { padding: 16px 16px 40px; }
+  .panel { padding: 20px 16px; }
+  h1 { font-size: 26px; }
+  .fields { grid-template-columns: 1fr; }
+  .btn { width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+
+fieldset.group { border: 0; padding: 0; margin: 0 0 18px; }
+fieldset.group legend { font-weight: 600; padding: 0; margin-bottom: 8px; }
+.card .req { margin: 0 0 4px; font-size: 14px; color: var(--muted); }
+.card .vendor { margin: 0 0 12px; font-size: 17px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="panel">
+    <p class="eyebrow">Skill practice</p>
+    <h1>Audit the model evidence</h1>
+    <p class="lede">A scenario model can be relied on for a named decision only within what its evidence covers. Rate each of the vendor’s answers against that use, choose the test that checks the model against a disruption it was not fitted to, and rule on what the model can be used for.</p>
+
+    <p>You lead supply chain transformation at Sample Enterprise Goods. The senior vice president, supply chain, sponsors a network scenario model from Vendor E, priced at USD 1.5 million. The vendor says it can “simulate any disruption.” You asked it eight evidence requests. The use you are auditing for is one decision: setting pre-season buffers for aerosol cans and trigger sprayers, which is made once a year. The quantity at issue is weeks of cover to hold.</p>
+
+    <dl class="terms">
+      <dt>Scenario model</dt>
+      <dd>A computer representation of the network’s current state. It calculates service, cost, and inventory under conditions the user sets. It calculates consequences and cannot say how likely the event that starts them is.</dd>
+      <dt>Calibration</dt>
+      <dd>Fitting a model to the period it learned from.</dd>
+      <dt>Holdout test</dt>
+      <dd>Checking a model against outcomes it was not fitted to.</dd>
+      <dt>Validation domain</dt>
+      <dd>The uses and conditions a model’s evidence covers. Outside it, outputs are illustrations, not advice.</dd>
+      <dt>Adequate, weak, absent</dt>
+      <dd>Rate an answer against the named use. Adequate: the answer lets you check the use. Weak: the vendor answered, but the answer leaves the use unchecked. Absent: there is no evidence at all.</dd>
+    </dl>
+
+    <h2>The vendor’s answers</h2>
+    <div id="qs"></div>
+
+    <h2>The test you would run</h2>
+    <table class="tbl">
+      <caption>Two past disruptions with recorded outcomes</caption>
+      <thead><tr><th scope="col">Event</th><th scope="col">What the record shows</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">West Coast port congestion, two summers ago</th><td>Trigger-sprayer shipments ran five weeks late. The Home Care fill rate fell to 81% for seven weeks. Air freight cost USD 6.2 million.</td></tr>
+        <tr><th scope="row">Gulf Coast hurricane, last autumn</th><td>The primary surfactant supplier declared force majeure for five weeks. The second source covered 40%. The largest plant ran at 60% for four weeks.</td></tr>
+      </tbody>
+    </table>
+    <p class="note">Only the port congestion touches an item in the named use. The hurricane concerns surfactants, so it tests whether the model reproduces a supply loss at all.</p>
+    <div class="fields">
+      <div class="field">
+        <label for="holdout">Which test checks the model against a disruption it was not fitted to?</label>
+        <select id="holdout"></select>
+      </div>
+    </div>
+    <div class="fb" id="holdout-fb" aria-live="polite"></div>
+
+    <h2>Your ruling</h2>
+    <div class="fields">
+      <div class="field">
+        <label for="ruling">Ruling on Vendor E’s model for the named use</label>
+        <select id="ruling"></select>
+      </div>
+    </div>
+    <div class="fb" id="ruling-fb" aria-live="polite"></div>
+
+    <fieldset class="group" id="cond-set"></fieldset>
+    <div class="fb" id="cond-fb" aria-live="polite"></div>
+
+    <div class="card">
+      <h3>Tolerance for the backtest (optional)</h3>
+      <p class="note">There is no correct figure here. Set the largest gap between modeled and recorded fill rate that you would accept before the model is used for the named decision. Agree it before the run.</p>
+      <div class="fields">
+        <div class="field">
+          <label for="tol">Largest accepted gap, in percentage points of fill rate</label>
+          <input type="number" id="tol" inputmode="decimal" min="0" step="any">
+        </div>
+      </div>
+      <div class="fb" id="tol-fb" aria-live="polite"></div>
+    </div>
+
+    <p class="msg" id="msg" role="alert"></p>
+    <div class="actions">
+      <button type="button" class="btn" id="check">Check my audit</button>
+    </div>
+    <section id="sum" class="summary" aria-live="polite" hidden>
+      <p id="sum-text"></p>
+    </section>
+
+    <section id="second" class="second" aria-labelledby="second-title" hidden>
+      <h2 id="second-title">Move one assumption</h2>
+      <p>Illustrative, not case data: suppose Vendor E amends its answer to the rules request. The allocation rule now runs as largest account first, and the can supplier’s seasonal booking is represented, both shown working on a test case. Nothing else about the vendor’s evidence changes. Rate that answer again, then restate your ruling and the conditions you would still attach.</p>
+      <div id="b-q"></div>
+      <div class="card">
+        <div class="fields">
+          <div class="field">
+            <label for="ruling2">Ruling after the amended answer</label>
+            <select id="ruling2"></select>
+          </div>
+        </div>
+        <div class="fb" id="ruling2-fb" aria-live="polite"></div>
+      </div>
+      <fieldset class="group" id="cond2-set"></fieldset>
+      <div class="fb" id="cond2-fb" aria-live="polite"></div>
+      <p class="msg" id="msg2" role="alert"></p>
+      <div class="actions">
+        <button type="button" class="btn secondary" id="check2">Check this reading</button>
+      </div>
+    </section>
+
+    <p class="footnote">The company, roles, and figures in this exercise are fictional case material.</p>
+  </div>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) { n.className = cls; }
+    if (text !== undefined) { n.textContent = text; }
+    return n;
+  }
+  function byId(id) { return document.getElementById(id); }
+  function opt(value, text) {
+    var o = document.createElement('option');
+    o.value = value;
+    o.textContent = text;
+    return o;
+  }
+  function fmt(n, d) {
+    return Number(n).toLocaleString('en-US', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 });
+  }
+  function result(state, text) { return { state: state, text: text }; }
+  function show(box, r) {
+    box.className = 'fb fb-' + r.state;
+    box.textContent = '';
+    var lead = r.state === 'correct' ? 'Correct.' : (r.state === 'near' ? 'Close.' : 'Not yet.');
+    box.appendChild(el('span', 'lead', lead));
+    box.appendChild(document.createTextNode(' ' + r.text));
+  }
+  function clear(box) { box.className = 'fb'; box.textContent = ''; }
+  function selectOf(id, pairs, label) {
+    var s = document.createElement('select');
+    s.id = id;
+    pairs.forEach(function (p) { s.appendChild(opt(p[0], p[1])); });
+    return s;
+  }
+  function field(id, labelText, control) {
+    var f = el('div', 'field');
+    var l = el('label', '', labelText);
+    l.setAttribute('for', id);
+    f.appendChild(l);
+    f.appendChild(control);
+    return f;
+  }
+  function num(input) {
+    var v = input.value.trim();
+    return v === '' ? NaN : parseFloat(v);
+  }
+
+
+  var RATE = [['', 'Choose a rating'], ['adequate', 'Adequate'], ['weak', 'Weak'], ['absent', 'Absent']];
+  var HOLD = [['', 'Choose a test'],
+    ['rerun', 'Rerun the port congestion and the hurricane from the state before each event, and compare the results with what was recorded'],
+    ['calm', 'Refit the model with a third calm year of company data'],
+    ['ref', 'Ask a vendor reference customer how the model performed for them'],
+    ['vendor', 'Run scenarios the vendor proposes and review the outputs']];
+  var RULE = [['', 'Choose a ruling'], ['adopt', 'Adopt as proposed'], ['advisory', 'Advisory use for the named decision only, after named conditions'], ['no', 'Do not adopt']];
+  var CONDS = [
+    { v: 'use', t: 'The use and the quantities are named: weeks of cover to hold for cans and sprayers', need: true },
+    { v: 'rules', t: 'The allocation rule and the can supplier’s seasonal booking are represented in the model', need: true },
+    { v: 'backtest', t: 'The model passes a backtest on the recorded disruptions, within a tolerance agreed before the run', need: true },
+    { v: 'ref', t: 'The vendor supplies a reference customer', need: false },
+    { v: 'calm', t: 'The model is refitted with a third calm year of data', need: false },
+    { v: 'likely', t: 'Outputs are read as the likelihood of each disruption', need: false }
+  ];
+
+  var Q = [
+    { n: 1, req: 'Intended decision: which decision is the model for?', ans: '“Simulate any disruption.”',
+      key: 'weak', near: { absent: 'The vendor did answer, with a claim that names no decision and no quantity. That is weak. Absent means no evidence at all.' },
+      ok: 'The answer is a promise, not a decision. It names no decision and no quantity, so no one can check coverage or rules against a use.',
+      first: 'ask which decision and which quantity the answer names.' },
+    { n: 2, req: 'Coverage: what does the model represent?', ans: 'Tier 1 suppliers, plants, the contract manufacturer, and distribution centers. Nothing beyond tier 1.',
+      accept: ['weak', 'absent'],
+      ok: 'The model sees first-tier suppliers and nothing behind them, and no second-tier supplier is mapped at the company, so a loss beyond the first tier would not appear in its outputs.',
+      first: 'ask what the model sees beyond the first supplier tier.' },
+    { n: 3, req: 'State latency: how current is the network state the model starts from?', ans: 'A weekly extract from the company’s order and inventory system.',
+      key: 'adequate', near: { weak: 'That is too severe. A weekly extract is current enough for a decision made once a year. Rate the answer against the named use, not against a general standard.' },
+      ok: 'A weekly extract is current enough for a buffer decision made once a year. Rate the answer against the use, not against a general standard of freshness.',
+      first: 'set how often the state refreshes beside how often the decision is made.' },
+    { n: 4, req: 'Constraints and rules: which constraints and rules does the model run?', ans: 'Capacity and lead times. Allocation is “optimized automatically.” The can supplier’s seasonal booking is not modeled.',
+      key: 'weak', near: { absent: 'Some constraints are modeled, so this is weak. Absent means no evidence at all.' },
+      ok: 'The rationing rule actually in force is not the rule modeled, and the seasonal booking that limits what cans can be bought is missing. Cans could appear available that the booking never releases.',
+      first: 'ask whether the rule that rations cans in practice, and the booking that limits them, appear in the answer.' },
+    { n: 5, req: 'Holdout evidence: was the model tested against outcomes it was not fitted to?', ans: 'Calibrated on the last two years of company data, both calm. No backtest.',
+      key: 'absent', near: { weak: 'There is no backtest at all. A fit to calm years is not partial evidence of how the model behaves in a disruption, so the rating is absent.' },
+      ok: 'A fit to two calm years shows the model reproduces quiet conditions. It says nothing about a disruption, and no backtest exists.',
+      first: 'ask whether the model has ever been compared with a disruption it was not fitted to.' },
+    { n: 6, req: 'Sensitivity: does the output show which assumption drives it?', ans: 'One output per scenario.',
+      accept: ['weak', 'absent'],
+      ok: 'One output per scenario hides which assumption drives the result, so a reviewer cannot tell which input to challenge.',
+      first: 'ask whether one number per scenario shows which assumption drives it.' },
+    { n: 7, req: 'Scenario provenance: can you see what each scenario assumes?', ans: 'Assumptions are listed and editable.',
+      key: 'adequate', near: { weak: 'That is too severe. Assumptions that are listed and editable can be inspected and challenged, which is what this request asks for.' },
+      ok: 'Each scenario’s assumptions can be read and changed, so they can be inspected and challenged.',
+      first: 'ask whether you can see and change what each scenario assumes.' },
+    { n: 8, req: 'Decision rights: who approves a decision the output feeds?', ans: 'A dashboard for the sponsor. No approver is named for any decision.',
+      accept: ['weak', 'absent'],
+      ok: 'A dashboard shows results, and no one is named to approve acting on them, so no one is accountable for a decision the output feeds.',
+      first: 'ask who approves any decision the output feeds.' }
+  ];
+
+  function checkbox(container, prefix, c) {
+    var id = prefix + '-' + c.v;
+    var lab = el('label', 'option');
+    var cb = document.createElement('input');
+    cb.type = 'checkbox'; cb.id = id; cb.value = c.v;
+    lab.appendChild(cb);
+    lab.appendChild(el('span', '', c.t));
+    cb.addEventListener('change', function () { lab.className = 'option' + (cb.checked ? ' selected' : ''); });
+    container.appendChild(lab);
+    return cb;
+  }
+  function buildConds(setId, prefix, onChange) {
+    var set = byId(setId);
+    set.appendChild(el('legend', '', 'Conditions you attach to advisory use (choose every one that applies)'));
+    var boxes = {};
+    CONDS.forEach(function (c) {
+      boxes[c.v] = checkbox(set, prefix, c);
+      boxes[c.v].addEventListener('change', onChange);
+    });
+    return boxes;
+  }
+
+  var cards = [];
+  function buildQ(container, S, prefix) {
+    var card = el('article', 'card');
+    card.appendChild(el('h3', '', 'Request ' + S.n));
+    card.appendChild(el('p', 'req', S.req));
+    card.appendChild(el('p', 'vendor', S.ans));
+    var sel = selectOf(prefix + S.n, RATE);
+    var f = el('div', 'fields');
+    f.appendChild(field(prefix + S.n, 'Rating for request ' + S.n, sel));
+    card.appendChild(f);
+    var fb = el('div', 'fb'); fb.setAttribute('aria-live', 'polite');
+    card.appendChild(fb);
+    container.appendChild(card);
+    var c = { S: S, card: card, sel: sel, fb: fb };
+    sel.addEventListener('change', function () { clear(fb); card.className = 'card'; invalidate(); });
+    return c;
+  }
+  function judgeQ(c) {
+    var S = c.S, v = c.sel.value;
+    var okay = S.accept ? S.accept.indexOf(v) > -1 : v === S.key;
+    if (okay) { return result('correct', S.ok); }
+    if (S.near && S.near[v]) { return result('near', S.near[v]); }
+    return result('wrong', 'Criterion: rate each answer against the named use, by what it lets you check. First move: ' + S.first);
+  }
+
+  function invalidate() {
+    byId('msg').textContent = ''; byId('msg2').textContent = '';
+    byId('sum').hidden = true; byId('second').hidden = true;
+  }
+
+  var qbox = byId('qs');
+  Q.forEach(function (S) { cards.push(buildQ(qbox, S, 'q')); });
+  var holdout = byId('holdout'), ruling = byId('ruling');
+  HOLD.forEach(function (p) { holdout.appendChild(opt(p[0], p[1])); });
+  RULE.forEach(function (p) { ruling.appendChild(opt(p[0], p[1])); });
+  var boxes = buildConds('cond-set', 'c', function () { clear(byId('cond-fb')); invalidate(); });
+  holdout.addEventListener('change', function () { clear(byId('holdout-fb')); invalidate(); });
+  ruling.addEventListener('change', function () { clear(byId('ruling-fb')); invalidate(); });
+  byId('tol').addEventListener('input', function () { clear(byId('tol-fb')); });
+
+  var HOLD_NEAR = {
+    calm: 'A holdout is a test on outcomes the model was not fitted to, and another calm year is more of what it already learned. First move: ask which outcome with a recorded result the model has never seen.',
+    ref: 'A reference customer’s experience is a testimonial about someone else’s network and conditions, not a test on yours. First move: ask which outcome with a recorded result the model has never seen.',
+    vendor: 'Scenarios the vendor chooses test only what the vendor expects to show, and they have no recorded outcome to compare with. First move: ask which outcome with a recorded result the model has never seen.'
+  };
+
+  function judgeRuling(v, why) {
+    if (v === 'advisory') { return result('correct', 'Advisory use is as far as the evidence reaches, and only once the conditions below are met. The calm-year fit and the vendor’s promise do not cover a disruption, but the model can still help compare buffer choices once it has passed a test on one.'); }
+    if (v === 'adopt') { return result('wrong', 'Criterion: reliance on a model must rest on evidence from the conditions it will face. First move: look at what the ratings above say about the holdout evidence and the rules.'); }
+    return result('near', 'A model is not bought to predict disruptions, so that is not the test. It calculates what follows from the conditions it is given, and the question is whether its evidence covers the named use. First move: ask which ratings above could be raised, and what would raise them.');
+  }
+
+  function judgeConds(get, expect) {
+    var chosen = CONDS.filter(function (c) { return get(c.v); }).map(function (c) { return c.v; });
+    var missing = expect.filter(function (v) { return chosen.indexOf(v) < 0; });
+    var extra = chosen.filter(function (v) { return expect.indexOf(v) < 0; });
+    if (!missing.length && !extra.length) { return result('correct', 'These conditions each close a gap the ratings opened, and the backtest is the one that tests behavior in a disruption.'); }
+    if (missing.indexOf('backtest') > -1) { return result('wrong', 'Criterion: a condition counts when it closes a gap in the evidence for the named use. First move: ask which condition tests the model against a disruption it was not fitted to.'); }
+    if (missing.length) { return result('near', 'The backtest is there. One element is out of place: a gap the ratings opened is not yet closed by any condition. First move: reread the answers rated weak and ask which condition would raise each.'); }
+    return result('near', 'The conditions you need are there. One element is out of place: at least one you chose does not close a gap in the evidence. More of the same data, a testimonial, or a likelihood reading does not test the model in a disruption.');
+  }
+
+  function getBoxes(bx) { return function (v) { return bx[v].checked; }; }
+
+  var secondBuilt = false, b = {};
+  byId('check').addEventListener('click', function () {
+    byId('msg').textContent = '';
+    var open = [];
+    cards.forEach(function (c) { if (!c.sel.value) { open.push('request ' + c.S.n); } });
+    if (!holdout.value) { open.push('the test'); }
+    if (!ruling.value) { open.push('the ruling'); }
+    var wantConds = ruling.value === 'advisory';
+    if (wantConds && !CONDS.some(function (c) { return boxes[c.v].checked; })) { open.push('the conditions'); }
+    if (open.length) { byId('msg').textContent = 'Finish every item first. Still open: ' + open.join(', ') + '.'; return; }
+    var bad = [];
+    cards.forEach(function (c) {
+      var r = judgeQ(c); show(c.fb, r); c.card.className = 'card is-' + r.state;
+      if (r.state !== 'correct') { bad.push('request ' + c.S.n); }
+    });
+    var hr = holdout.value === 'rerun'
+      ? result('correct', 'The model is rerun from the state before each event and compared with what was recorded. That tests it on outcomes it was not fitted to, and the port congestion is the record that touches an item in the named use.')
+      : result('near', HOLD_NEAR[holdout.value]);
+    show(byId('holdout-fb'), hr); if (hr.state !== 'correct') { bad.push('the test'); }
+    var rr = judgeRuling(ruling.value); show(byId('ruling-fb'), rr); if (rr.state !== 'correct') { bad.push('the ruling'); }
+    if (wantConds) {
+      var cr = judgeConds(getBoxes(boxes), ['use', 'rules', 'backtest']);
+      show(byId('cond-fb'), cr); if (cr.state !== 'correct') { bad.push('the conditions'); }
+    } else {
+      clear(byId('cond-fb'));
+      if (ruling.value !== '') { bad.push('the conditions'); }
+    }
+    var tv = num(byId('tol'));
+    var tf = byId('tol-fb');
+    if (!isNaN(tv) && tv >= 0) {
+      tf.className = 'fb'; tf.textContent = 'At ' + fmt(tv, tv % 1 ? 1 : 0) + ' points, a rerun of the port congestion would have to land between ' + fmt(Math.max(0, 81 - tv), 0) + '% and ' + fmt(Math.min(100, 81 + tv), 0) + '% fill, against the recorded 81%. No figure is right or wrong here. Set it before the run, from what a wrong buffer would cost, and write it down so the result cannot move it.';
+    } else { clear(tf); }
+    byId('sum').hidden = false;
+    if (!bad.length) {
+      byId('sum-text').textContent = 'The audit holds together. Three answers were weak or absent on the points that matter for a disruption, and the model has no record of reproducing one. Rated against a named use, the evidence supports advisory use after a backtest, and not reliance as proposed.';
+    } else {
+      byId('sum-text').textContent = 'To revisit: ' + bad.join(', ') + '. The note under each names the part to change. Change a choice and check again.';
+    }
+    byId('second').hidden = bad.length > 0;
+    if (!bad.length && !secondBuilt) {
+      secondBuilt = true;
+      var S4 = { n: 4, req: Q[3].req, ans: 'The allocation rule runs as largest account first, and the can supplier’s seasonal booking is represented, both shown working on a test case.', key: 'adequate',
+        near: { weak: 'That is too severe for this answer. It now shows the rule and the booking working on a test case, which is what the request asked for.' },
+        ok: 'Both gaps in the rules answer are closed and shown working, so the rating rises to adequate. The vendor’s answer to the rules request is now checkable.',
+        first: 'ask whether the rule in force and the booking both appear, and whether they are shown running.' };
+      b.q = buildQ(byId('b-q'), S4, 'b');
+      b.q.sel.id = 'bq4';
+      RULE.forEach(function (p) { byId('ruling2').appendChild(opt(p[0], p[1])); });
+      b.boxes = buildConds('cond2-set', 'd', function () { clear(byId('cond2-fb')); });
+      byId('ruling2').addEventListener('change', function () { clear(byId('ruling2-fb')); });
+    }
+  });
+
+  byId('check2').addEventListener('click', function () {
+    byId('msg2').textContent = '';
+    var open = [];
+    if (!b.q.sel.value) { open.push('the rating'); }
+    var r2 = byId('ruling2').value;
+    if (!r2) { open.push('the ruling'); }
+    var wantConds = r2 === 'advisory';
+    if (wantConds && !CONDS.some(function (c) { return b.boxes[c.v].checked; })) { open.push('the conditions'); }
+    if (open.length) { byId('msg2').textContent = 'Finish every item first. Still open: ' + open.join(', ') + '.'; return; }
+    var r = judgeQ(b.q); show(b.q.fb, r); b.q.card.className = 'card is-' + r.state;
+    var rr;
+    if (r2 === 'advisory') { rr = result('correct', 'The ruling holds. Fixing the rules answer closes one gap and leaves the others: the vendor still has no record of reproducing a disruption, so the backtest still stands between the model and the named use.'); }
+    else if (r2 === 'adopt') { rr = result('wrong', 'Criterion: reliance rests on evidence from the conditions the model will face. First move: reread the holdout request, and ask whether the amended answer touches it.'); }
+    else { rr = result('near', 'The amended answer improves the evidence, so the ruling should not be harsher than before. First move: ask which gaps remain open.'); }
+    show(byId('ruling2-fb'), rr);
+    if (wantConds) {
+      var cr = judgeConds(getBoxes(b.boxes), ['use', 'backtest']);
+      if (cr.state === 'near' && b.boxes.rules.checked) { cr = result('near', 'The conditions you need are there. One element is out of place: the rules condition has been met by the amended answer, so it no longer stands as a condition.'); }
+      else if (cr.state === 'correct') { cr = result('correct', 'The conditions narrow to the ones still open. The use must be named, and the backtest on the recorded disruptions must pass within the tolerance agreed beforehand.'); }
+      show(byId('cond2-fb'), cr);
+    } else { clear(byId('cond2-fb')); }
+  });
+})();
+</script>
+</body>
+</html>

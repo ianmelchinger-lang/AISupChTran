@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Type each claim</title>
+<style>
+:root {
+  --navy: #001d6c;
+  --sky: #d0e2ff;
+  --cobalt: #0043c3;
+  --periwinkle: #78a9ff;
+  --mist: #edf5ff;
+  --white: #ffffff;
+  --ok-ink: #0e6027;
+  --ok-bg: #defbe6;
+  --warn-ink: #5f4500;
+  --warn-bg: #fcf4d6;
+  --bad-ink: #a2191f;
+  --bad-bg: #fff1f1;
+  --ink: #001d6c;
+  --page: #edf5ff;
+  --paper: #ffffff;
+  --accent: #0043c3;
+  --accent-soft: #d0e2ff;
+  --rule: #78a9ff;
+  --on-dark: #ffffff;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 17px;
+  line-height: 1.55;
+  font-variant-numeric: tabular-nums;
+}
+
+main { max-width: 760px; margin: 0 auto; padding: 32px 24px 56px; }
+
+.panel {
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  padding: 28px;
+}
+
+.eyebrow {
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+h1, h2, h3 { font-weight: 600; line-height: 1.2; margin: 0 0 14px; }
+h1 { font-size: 30px; }
+h2 { font-size: 22px; margin-top: 8px; }
+h3 { font-size: 17px; margin-bottom: 8px; }
+
+p { margin: 0 0 14px; }
+strong, b { font-weight: 600; }
+.lede { font-size: 18px; }
+
+.terms {
+  margin: 0 0 18px;
+  padding: 14px 16px;
+  background: var(--page);
+  border-left: 4px solid var(--rule);
+  border-radius: 6px;
+  font-size: 15.5px;
+}
+.terms dt { font-weight: 600; margin-top: 8px; }
+.terms dt:first-child { margin-top: 0; }
+.terms dd { margin: 0; }
+
+.tbl { width: 100%; border-collapse: collapse; font-size: 15px; margin: 0 0 18px; }
+.tbl caption { text-align: left; font-weight: 600; padding: 0 0 8px; }
+.tbl th, .tbl td { text-align: left; vertical-align: top; padding: 7px 10px; border-bottom: 1px solid var(--rule); }
+.tbl th {
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--accent);
+  border-bottom: 2px solid var(--accent);
+}
+.tbl td.n, .tbl th.n { text-align: right; }
+
+ul.facts { margin: 0 0 18px; padding-left: 22px; }
+ul.facts li { margin-bottom: 6px; }
+
+.card {
+  border: 1.5px solid var(--rule);
+  border-radius: 10px;
+  padding: 16px;
+  margin-bottom: 14px;
+  background: var(--paper);
+}
+.card.is-correct { border-color: var(--ok-ink); }
+.card.is-near { border-color: var(--warn-ink); }
+.card.is-wrong { border-color: var(--bad-ink); }
+.card .src { margin: 0 0 4px; font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
+.card .say { margin: 0 0 12px; font-size: 17px; }
+.card .note { margin: 0 0 12px; font-size: 15px; }
+
+.fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.field label, .field .label { display: block; margin-bottom: 4px; font-size: 14px; font-weight: 600; }
+
+select, input[type="number"] {
+  width: 100%;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 9px 10px;
+  font: inherit;
+  font-size: 16px;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1.5px solid var(--accent);
+  border-radius: 8px;
+}
+select:focus-visible, input:focus-visible, button:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+legend { padding: 0; font-weight: 600; margin-bottom: 10px; }
+
+.option {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  border: 1.5px solid var(--accent);
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+  background: var(--paper);
+  cursor: pointer;
+}
+.option:hover { background: var(--page); }
+.option.selected { background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
+.option:focus-within { outline: 3px solid var(--accent); outline-offset: 2px; }
+.option input[type="checkbox"], .option input[type="radio"] {
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  margin: 3px 0 0;
+  accent-color: var(--accent);
+}
+.option span { display: block; flex: 1; min-width: 0; }
+fieldset:disabled .option { cursor: default; }
+fieldset:disabled .option:hover { background: var(--paper); }
+fieldset:disabled .option.selected { background: var(--accent-soft); }
+
+.btn {
+  appearance: none;
+  border: 1.5px solid var(--accent);
+  border-radius: 10px;
+  background: var(--accent);
+  color: var(--on-dark);
+  font: inherit;
+  font-weight: 600;
+  min-height: 46px;
+  padding: 10px 22px;
+  cursor: pointer;
+}
+.btn:hover { background: var(--navy); border-color: var(--navy); }
+.btn[disabled] { background: var(--navy); border-color: var(--navy); cursor: default; }
+.btn.secondary { background: var(--paper); color: var(--accent); }
+.btn.secondary:hover { background: var(--accent-soft); color: var(--navy); border-color: var(--navy); }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 16px; }
+
+.msg { min-height: 1.55em; margin: 10px 0 0; color: var(--bad-ink); font-weight: 600; }
+.hint { margin: 12px 0 0; font-size: 15px; }
+
+.fb {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1.5px solid;
+  font-size: 15px;
+}
+.fb:empty { display: none; }
+.fb .lead { font-weight: 600; }
+.fb-correct { background: var(--ok-bg); border-color: var(--ok-ink); }
+.fb-correct .lead { color: var(--ok-ink); }
+.fb-near { background: var(--warn-bg); border-color: var(--warn-ink); }
+.fb-near .lead { color: var(--warn-ink); }
+.fb-wrong { background: var(--bad-bg); border-color: var(--bad-ink); }
+.fb-wrong .lead { color: var(--bad-ink); }
+
+.summary {
+  margin-top: 18px;
+  padding: 16px 18px;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  border-left: 6px solid var(--accent);
+}
+.summary p:last-child { margin-bottom: 0; }
+
+.second { margin-top: 28px; padding-top: 22px; border-top: 2px dashed var(--rule); }
+.section { margin-top: 26px; padding-top: 20px; border-top: 2px solid var(--rule); }
+
+.dark {
+  background: var(--navy);
+  color: var(--on-dark);
+  border-radius: 10px;
+  padding: 20px 22px;
+}
+.dark h2 { color: var(--on-dark); margin-top: 0; }
+.dark p:last-child { margin-bottom: 0; }
+
+.footnote { margin: 22px 0 0; font-size: 14px; }
+
+@media (max-width: 480px) {
+  body { font-size: 16px; }
+  main { padding: 16px 16px 40px; }
+  .panel { padding: 20px 16px; }
+  h1 { font-size: 26px; }
+  .fields { grid-template-columns: 1fr; }
+  .btn { width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+
+.pairhead { margin: 0 0 8px; font-size: 15.5px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="panel">
+    <p class="eyebrow">Skill practice</p>
+    <h1>Type each claim</h1>
+    <p class="lede">A forward-looking claim is shown wrong by different evidence depending on what it claims. Name each statement’s type, then ask whether its wording claims more than that type supports.</p>
+
+    <p>You lead supply chain transformation at Sample Enterprise Goods. The planning pack for the coming season holds six forward-looking statements. For each one, choose a claim type and say whether the wording overreaches.</p>
+
+    <dl class="terms">
+      <dt>Forecast</dt>
+      <dd>An estimate of what is expected to happen. Later actual results show it right or wrong.</dd>
+      <dt>Scenario</dt>
+      <dd>A statement of what would follow for a decision if stated conditions held. It does not claim the conditions will occur. A wrong, inconsistent, or irrelevant assumption shows it wrong. The event failing to happen does not.</dd>
+      <dt>Early warning</dt>
+      <dd>An alert that current signals point to a raised risk of a defined event within a defined window. Verified events, counted against the alerts, show it right or wrong.</dd>
+      <dt>Decision recommendation</dt>
+      <dd>A statement of which option to choose.</dd>
+      <dt>Overreach</dt>
+      <dd>Wording that claims more than its claim type supports.</dd>
+    </dl>
+
+    <div id="stmts"></div>
+
+    <p class="msg" id="msg" role="alert"></p>
+    <div class="actions">
+      <button type="button" class="btn" id="check">Check my readings</button>
+    </div>
+    <section id="sum" class="summary" aria-live="polite" hidden>
+      <p id="sum-text"></p>
+    </section>
+
+    <section id="second" class="second" aria-labelledby="second-title" hidden>
+      <h2 id="second-title">Move one assumption</h2>
+      <p id="second-intro"></p>
+      <div id="stmt-b"></div>
+      <p class="msg" id="msg2" role="alert"></p>
+      <div class="actions">
+        <button type="button" class="btn secondary" id="check2">Check this reading</button>
+      </div>
+    </section>
+
+    <p class="footnote">The company, roles, and figures in this exercise are fictional case material.</p>
+  </div>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) { n.className = cls; }
+    if (text !== undefined) { n.textContent = text; }
+    return n;
+  }
+  function byId(id) { return document.getElementById(id); }
+  function opt(value, text) {
+    var o = document.createElement('option');
+    o.value = value;
+    o.textContent = text;
+    return o;
+  }
+  function fmt(n, d) {
+    return Number(n).toLocaleString('en-US', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 });
+  }
+  function result(state, text) { return { state: state, text: text }; }
+  function show(box, r) {
+    box.className = 'fb fb-' + r.state;
+    box.textContent = '';
+    var lead = r.state === 'correct' ? 'Correct.' : (r.state === 'near' ? 'Close.' : 'Not yet.');
+    box.appendChild(el('span', 'lead', lead));
+    box.appendChild(document.createTextNode(' ' + r.text));
+  }
+  function clear(box) { box.className = 'fb'; box.textContent = ''; }
+  function selectOf(id, pairs, label) {
+    var s = document.createElement('select');
+    s.id = id;
+    pairs.forEach(function (p) { s.appendChild(opt(p[0], p[1])); });
+    return s;
+  }
+  function field(id, labelText, control) {
+    var f = el('div', 'field');
+    var l = el('label', '', labelText);
+    l.setAttribute('for', id);
+    f.appendChild(l);
+    f.appendChild(control);
+    return f;
+  }
+  function num(input) {
+    var v = input.value.trim();
+    return v === '' ? NaN : parseFloat(v);
+  }
+
+
+  var TYPES = [['', 'Choose a type'], ['forecast', 'Forecast'], ['scenario', 'Scenario'], ['warning', 'Early warning'], ['recommendation', 'Decision recommendation']];
+  var FLAGS = [['', 'Choose'], ['no', 'No, the wording fits its type'], ['yes', 'Yes, it claims more than its type supports']];
+
+  var GEN_TYPE = 'Criterion: a claim’s type is set by what would show it wrong. First move: ask what observation would show this statement wrong, then match that observation to the definitions above.';
+  var GEN_BOTH = 'Criterion: first fix the type, then ask what that type is allowed to say. First move: ask what observation would show this statement wrong.';
+
+  var STMTS = [
+    { n: 1, src: 'Annual plan',
+      text: 'Base case, the most likely year; all suppliers deliver.',
+      type: 'scenario', over: true,
+      ok: 'A scenario that overreaches. The statement names one condition, every supplier delivers, so it says what follows if that holds. Calling it the most likely year claims a likelihood, and no one estimated a probability. Called a baseline, with that label removed, it would fit.',
+      nearType: { forecast: 'The overreach call is right. One element is out of place: the type. The plan states its conditions, every supplier delivers, and labels them most likely. Ask whether the statement says what is expected or what follows if its conditions hold.' },
+      nearFlag: 'The type is right. One element is out of place: whether the wording overreaches. Ask what “most likely” asserts, and what evidence a likelihood needs.' },
+    { n: 2, src: 'Risk-sensing trial summary',
+      text: '14 risk events detected in eight weeks.',
+      type: 'warning', over: true,
+      ok: 'An early warning that overreaches. An alerting tool is judged by its hits, misses, and false alarms. A count of flags raised shows none of the three. It is silent on what the tool missed.',
+      nearFlag: 'The type is right. One element is out of place: whether the wording overreaches. Ask which of hits, misses, and false alarms a count of flags can show.' },
+    { n: 3, src: 'Scenario model proposal',
+      text: 'Simulate any disruption.',
+      type: 'scenario', over: true,
+      ok: 'A scenario claim that overreaches. A model calculates what follows from the conditions it is given, and it earns trust only for the uses and conditions its evidence covers. “Any disruption” claims validity beyond any use that was tested.',
+      nearFlag: 'The type is right. One element is out of place: whether the wording overreaches. Ask what a model’s evidence has to cover before it can claim a use.' },
+    { n: 4, src: 'Planning team’s stress note',
+      text: 'If the can supplier stops at the start of peak, aerosol products lose USD 4.1 million a week once two weeks of cover run out.',
+      type: 'scenario', over: false,
+      ok: 'A scenario that fits. It states a condition and follows it through to a consequence. It does not say the stop will happen, so the stop failing to occur would not refute it. Only a wrong assumption would, such as cover running out at a different time.',
+      nearFlag: 'The type is right. One element is out of place: the overreach call. A scenario makes no claim that its event will happen, so the event failing to occur does not refute it. Ask what this wording asserts about whether the stop will occur.' },
+    { n: 5, src: 'Consensus demand plan',
+      text: 'The May sunscreen forecast.',
+      type: 'forecast', over: false,
+      ok: 'A forecast that fits. It states what is expected, and later actual sales will show it right or wrong. Nothing in the wording claims more than that.',
+      nearFlag: 'The type is right. One element is out of place: the overreach call. Ask whether anything in the wording goes beyond stating an expectation that actual sales can test.' },
+    { n: 6, src: 'Weekly risk briefing',
+      text: 'The supply-pressure index hit a high, so the can supplier is likely to fail.',
+      note: 'The supply-pressure index is a broad measure of strain across global supply chains.',
+      type: 'warning', over: true,
+      ok: 'An early warning that overreaches. A broad index measures strain across supply chains. Reading its high as a likely failure of one named supplier claims more than the index can show about that supplier. A warning for one supplier needs events matched to that supplier.',
+      nearFlag: 'The type is right. One element is out of place: whether the wording overreaches. Ask what a global index can show about one named supplier.' }
+  ];
+
+  var REPAIR = { n: 1, src: 'Annual plan, reissued',
+    text: 'Base case: if every supplier delivers, the year ends at plan volume. No probability is estimated for this case.',
+    type: 'scenario', over: false,
+    ok: 'A scenario that fits. The type did not change: it still says what follows if a condition holds. What changed is the wording. With the likelihood claim removed and the condition stated, it claims no more than a scenario supports.',
+    nearType: {},
+    nearFlag: 'The type is right. One element is out of place: the overreach call. Compare this wording with the original: what did it stop asserting?' };
+
+  function build(container, S, prefix) {
+    var card = el('article', 'card');
+    card.appendChild(el('h3', '', 'Statement ' + S.n));
+    card.appendChild(el('p', 'src', S.src));
+    card.appendChild(el('p', 'say', '“' + S.text + '”'));
+    if (S.note) { card.appendChild(el('p', 'note', S.note)); }
+    var c = { S: S, card: card };
+    var fields = el('div', 'fields');
+    c.type = selectOf(prefix + S.n + '-type', TYPES);
+    c.flag = selectOf(prefix + S.n + '-flag', FLAGS);
+    fields.appendChild(field(prefix + S.n + '-type', 'Claim type for statement ' + S.n, c.type));
+    fields.appendChild(field(prefix + S.n + '-flag', 'Does statement ' + S.n + ' claim more than its type supports?', c.flag));
+    card.appendChild(fields);
+    c.fb = el('div', 'fb');
+    c.fb.setAttribute('aria-live', 'polite');
+    card.appendChild(c.fb);
+    container.appendChild(card);
+    c.type.addEventListener('change', function () { reset(c); });
+    c.flag.addEventListener('change', function () { reset(c); });
+    return c;
+  }
+
+  function reset(c) {
+    clear(c.fb);
+    c.card.className = 'card';
+    byId('msg').textContent = '';
+    byId('msg2').textContent = '';
+    if (cards.indexOf(c) > -1) { byId('sum').hidden = true; byId('second').hidden = true; }
+  }
+
+  function judge(c) {
+    var S = c.S, t = c.type.value, f = c.flag.value;
+    var typeOK = t === S.type;
+    var flagOK = (f === 'yes') === S.over;
+    if (typeOK && flagOK) { return result('correct', S.ok); }
+    if (typeOK && !flagOK) { return result('near', S.nearFlag); }
+    if (!typeOK && flagOK) {
+      return result('near', (S.nearType && S.nearType[t]) || 'The overreach call is right. One element is out of place: the type. ' + GEN_TYPE);
+    }
+    return result('wrong', GEN_BOTH);
+  }
+
+  function missing(c) {
+    var m = [];
+    if (!c.type.value) { m.push('the claim type'); }
+    if (!c.flag.value) { m.push('the overreach call'); }
+    return m;
+  }
+
+  var cards = [];
+  var box = byId('stmts');
+  STMTS.forEach(function (S) { cards.push(build(box, S, 'a')); });
+  var cardB = null, secondBuilt = false;
+
+  byId('check').addEventListener('click', function () {
+    byId('msg').textContent = '';
+    var open = [];
+    cards.forEach(function (c) { var m = missing(c); if (m.length) { open.push('statement ' + c.S.n + ' (' + m.join(', ') + ')'); } });
+    if (open.length) { byId('msg').textContent = 'Finish every statement first. Still open: ' + open.join('; ') + '.'; return; }
+    var revisit = [];
+    cards.forEach(function (c) {
+      var r = judge(c);
+      show(c.fb, r);
+      c.card.className = 'card is-' + r.state;
+      if (r.state !== 'correct') { revisit.push(c.S.n); }
+    });
+    var sum = byId('sum'), txt = byId('sum-text');
+    sum.hidden = false;
+    if (!revisit.length) {
+      var n = STMTS.filter(function (S) { return S.over; }).length;
+      txt.textContent = 'Every statement is typed and read correctly. ' + fmt(n) + ' of the ' + fmt(STMTS.length) + ' wordings claim more than their type supports, and ' + fmt(STMTS.length - n) + ' fit. The type decides what evidence would show a statement wrong, and the wording decides whether it asks for more trust than that evidence can give.';
+    } else {
+      txt.textContent = 'Statements to revisit: ' + revisit.join(', ') + '. The note under each one names the part to change. Change a choice and check again.';
+    }
+    byId('second').hidden = revisit.length > 0;
+    if (!revisit.length && !secondBuilt) {
+      secondBuilt = true;
+      byId('second-intro').textContent = 'The plan’s owner reissues the first statement with new wording. The case itself has not changed, and only the wording has moved. Read it again.';
+      cardB = build(byId('stmt-b'), REPAIR, 'b');
+    }
+  });
+
+  byId('check2').addEventListener('click', function () {
+    var m = missing(cardB);
+    byId('msg2').textContent = '';
+    if (m.length) { byId('msg2').textContent = 'Finish the statement first. Still open: ' + m.join(', ') + '.'; return; }
+    var r = judge(cardB);
+    show(cardB.fb, r);
+    cardB.card.className = 'card is-' + r.state;
+  });
+})();
+</script>
+</body>
+</html>

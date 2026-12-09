@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Count hits and misses</title>
+<style>
+:root {
+  --navy: #001d6c;
+  --sky: #d0e2ff;
+  --cobalt: #0043c3;
+  --periwinkle: #78a9ff;
+  --mist: #edf5ff;
+  --white: #ffffff;
+  --ok-ink: #0e6027;
+  --ok-bg: #defbe6;
+  --warn-ink: #5f4500;
+  --warn-bg: #fcf4d6;
+  --bad-ink: #a2191f;
+  --bad-bg: #fff1f1;
+  --ink: #001d6c;
+  --page: #edf5ff;
+  --paper: #ffffff;
+  --accent: #0043c3;
+  --accent-soft: #d0e2ff;
+  --rule: #78a9ff;
+  --on-dark: #ffffff;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 17px;
+  line-height: 1.55;
+  font-variant-numeric: tabular-nums;
+}
+
+main { max-width: 760px; margin: 0 auto; padding: 32px 24px 56px; }
+
+.panel {
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  padding: 28px;
+}
+
+.eyebrow {
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+h1, h2, h3 { font-weight: 600; line-height: 1.2; margin: 0 0 14px; }
+h1 { font-size: 30px; }
+h2 { font-size: 22px; margin-top: 8px; }
+h3 { font-size: 17px; margin-bottom: 8px; }
+
+p { margin: 0 0 14px; }
+strong, b { font-weight: 600; }
+.lede { font-size: 18px; }
+
+.terms {
+  margin: 0 0 18px;
+  padding: 14px 16px;
+  background: var(--page);
+  border-left: 4px solid var(--rule);
+  border-radius: 6px;
+  font-size: 15.5px;
+}
+.terms dt { font-weight: 600; margin-top: 8px; }
+.terms dt:first-child { margin-top: 0; }
+.terms dd { margin: 0; }
+
+.tbl { width: 100%; border-collapse: collapse; font-size: 15px; margin: 0 0 18px; }
+.tbl caption { text-align: left; font-weight: 600; padding: 0 0 8px; }
+.tbl th, .tbl td { text-align: left; vertical-align: top; padding: 7px 10px; border-bottom: 1px solid var(--rule); }
+.tbl th {
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--accent);
+  border-bottom: 2px solid var(--accent);
+}
+.tbl td.n, .tbl th.n { text-align: right; }
+
+ul.facts { margin: 0 0 18px; padding-left: 22px; }
+ul.facts li { margin-bottom: 6px; }
+
+.card {
+  border: 1.5px solid var(--rule);
+  border-radius: 10px;
+  padding: 16px;
+  margin-bottom: 14px;
+  background: var(--paper);
+}
+.card.is-correct { border-color: var(--ok-ink); }
+.card.is-near { border-color: var(--warn-ink); }
+.card.is-wrong { border-color: var(--bad-ink); }
+.card .src { margin: 0 0 4px; font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
+.card .say { margin: 0 0 12px; font-size: 17px; }
+.card .note { margin: 0 0 12px; font-size: 15px; }
+
+.fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.field label, .field .label { display: block; margin-bottom: 4px; font-size: 14px; font-weight: 600; }
+
+select, input[type="number"] {
+  width: 100%;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 9px 10px;
+  font: inherit;
+  font-size: 16px;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1.5px solid var(--accent);
+  border-radius: 8px;
+}
+select:focus-visible, input:focus-visible, button:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+legend { padding: 0; font-weight: 600; margin-bottom: 10px; }
+
+.option {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  border: 1.5px solid var(--accent);
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+  background: var(--paper);
+  cursor: pointer;
+}
+.option:hover { background: var(--page); }
+.option.selected { background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
+.option:focus-within { outline: 3px solid var(--accent); outline-offset: 2px; }
+.option input[type="checkbox"], .option input[type="radio"] {
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  margin: 3px 0 0;
+  accent-color: var(--accent);
+}
+.option span { display: block; flex: 1; min-width: 0; }
+fieldset:disabled .option { cursor: default; }
+fieldset:disabled .option:hover { background: var(--paper); }
+fieldset:disabled .option.selected { background: var(--accent-soft); }
+
+.btn {
+  appearance: none;
+  border: 1.5px solid var(--accent);
+  border-radius: 10px;
+  background: var(--accent);
+  color: var(--on-dark);
+  font: inherit;
+  font-weight: 600;
+  min-height: 46px;
+  padding: 10px 22px;
+  cursor: pointer;
+}
+.btn:hover { background: var(--navy); border-color: var(--navy); }
+.btn[disabled] { background: var(--navy); border-color: var(--navy); cursor: default; }
+.btn.secondary { background: var(--paper); color: var(--accent); }
+.btn.secondary:hover { background: var(--accent-soft); color: var(--navy); border-color: var(--navy); }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 16px; }
+
+.msg { min-height: 1.55em; margin: 10px 0 0; color: var(--bad-ink); font-weight: 600; }
+.hint { margin: 12px 0 0; font-size: 15px; }
+
+.fb {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1.5px solid;
+  font-size: 15px;
+}
+.fb:empty { display: none; }
+.fb .lead { font-weight: 600; }
+.fb-correct { background: var(--ok-bg); border-color: var(--ok-ink); }
+.fb-correct .lead { color: var(--ok-ink); }
+.fb-near { background: var(--warn-bg); border-color: var(--warn-ink); }
+.fb-near .lead { color: var(--warn-ink); }
+.fb-wrong { background: var(--bad-bg); border-color: var(--bad-ink); }
+.fb-wrong .lead { color: var(--bad-ink); }
+
+.summary {
+  margin-top: 18px;
+  padding: 16px 18px;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  border-left: 6px solid var(--accent);
+}
+.summary p:last-child { margin-bottom: 0; }
+
+.second { margin-top: 28px; padding-top: 22px; border-top: 2px dashed var(--rule); }
+.section { margin-top: 26px; padding-top: 20px; border-top: 2px solid var(--rule); }
+
+.dark {
+  background: var(--navy);
+  color: var(--on-dark);
+  border-radius: 10px;
+  padding: 20px 22px;
+}
+.dark h2 { color: var(--on-dark); margin-top: 0; }
+.dark p:last-child { margin-bottom: 0; }
+
+.footnote { margin: 22px 0 0; font-size: 14px; }
+
+@media (max-width: 480px) {
+  body { font-size: 16px; }
+  main { padding: 16px 16px 40px; }
+  .panel { padding: 20px 16px; }
+  h1 { font-size: 26px; }
+  .fields { grid-template-columns: 1fr; }
+  .btn { width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+
+.card .fb + .fb { margin-top: 8px; }
+.unit { font-weight: 400; color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <div class="panel">
+    <p class="eyebrow">Skill practice</p>
+    <h1>Count hits and misses</h1>
+    <p class="lede">A warning tool can be right about almost every quiet week while almost every alert it sends is wrong. Count the trial against the event it was meant to find, compute the three figures, and rule against a floor that was set before the results.</p>
+
+    <p>You lead supply chain transformation at Sample Enterprise Goods. The risk and compliance lead ran an eight-week trial of a supplier-risk sensing tool from Vendor D, which scans news and events for possible disruptions. The vendor’s addendum reports “95% accuracy,” and the trial summary reports “14 risk events detected.” You have the trial record and the note that was signed before the trial began.</p>
+
+    <dl class="terms">
+      <dt>Precision</dt>
+      <dd>Of the alerts, the share that were verified events.</dd>
+      <dt>Recall</dt>
+      <dd>Of the verified events, the share that were alerted.</dd>
+      <dt>Accuracy</dt>
+      <dd>Of every supplier-week watched, the share the tool got right: an alert in an event week or no alert in a quiet one.</dd>
+      <dt>False-positive rate</dt>
+      <dd>Of the weeks with no event, the share that were alerted. State the denominator.</dd>
+      <dt>Floor</dt>
+      <dd>The lowest precision the organization will accept, set from review capacity and the cost of a miss, and written before results.</dd>
+    </dl>
+
+    <table class="tbl" id="record">
+      <caption>The trial record</caption>
+      <thead><tr><th scope="col">Item</th><th scope="col" class="n">Count</th><th scope="col">Note</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Supplier-weeks watched</th><td class="n" data-k="total">288</td><td>36 strategic suppliers over eight weeks.</td></tr>
+        <tr><th scope="row">Verified event</th><td class="n">—</td><td>A first-tier delay of five or more working days, or a capacity loss, that affects a company order.</td></tr>
+        <tr><th scope="row">Alerts raised</th><td class="n" data-k="alerts">14</td><td>The trial summary calls these “risk events detected.”</td></tr>
+        <tr><th scope="row">Alerts that matched a verified event</th><td class="n" data-k="tp">1</td><td>A container held six days at port, flagged four days ahead.</td></tr>
+        <tr><th scope="row">Alerts that matched no verified event</th><td class="n" data-k="fp">13</td><td>Thirteen alerts matched no event at any supplier the company uses.</td></tr>
+        <tr><th scope="row">Verified events with no alert</th><td class="n" data-k="fn">1</td><td>A nine-day delay at the can supplier, which has two weeks of cover at peak.</td></tr>
+        <tr><th scope="row">Supplier-weeks with no event and no alert</th><td class="n" data-k="tn">273</td><td>Quiet weeks the tool left alone.</td></tr>
+      </tbody>
+    </table>
+    <p class="note">The note signed before the trial, by the risk and compliance lead and the category manager, packaging: proceed only if at least one flag in three matches a verified event.</p>
+
+    <div id="measures"></div>
+
+    <div class="card" id="rule-card">
+      <h3>Your ruling</h3>
+      <div class="fields">
+        <div class="field">
+          <label for="ruling">Ruling on buying the sensing tool now</label>
+          <select id="ruling"></select>
+        </div>
+      </div>
+      <div class="fb" id="ruling-fb" aria-live="polite"></div>
+    </div>
+
+    <p class="msg" id="msg" role="alert"></p>
+    <div class="actions">
+      <button type="button" class="btn" id="check">Check my count</button>
+    </div>
+    <section id="sum" class="summary" aria-live="polite" hidden>
+      <p id="sum-text"></p>
+    </section>
+
+    <section id="second" class="second" aria-labelledby="second-title" hidden>
+      <h2 id="second-title">Move one assumption</h2>
+      <p>Illustrative, not case data: suppose a redesigned signal is re-tested over a comparable eight weeks, with alerts matched only to events at mapped supplier sites. It raises 3 alerts, and 2 of them match verified events. There were 5 verified events in the window, so 3 of them had no alert. The floor does not move. Compute both figures again.</p>
+      <div class="card">
+        <div class="fields">
+          <div class="field">
+            <label for="p2">Precision of the re-test, as a percentage</label>
+            <input type="number" id="p2" inputmode="decimal" min="0" max="100" step="any">
+          </div>
+          <div class="field">
+            <label for="r2">Recall of the re-test, as a percentage</label>
+            <input type="number" id="r2" inputmode="decimal" min="0" max="100" step="any">
+          </div>
+          <div class="field">
+            <label for="f2">Does the re-test clear the floor set before the first trial?</label>
+            <select id="f2"></select>
+          </div>
+        </div>
+        <div class="fb" id="p2-fb" aria-live="polite"></div>
+        <div class="fb" id="r2-fb" aria-live="polite"></div>
+        <div class="fb" id="f2-fb" aria-live="polite"></div>
+      </div>
+      <p class="msg" id="msg2" role="alert"></p>
+      <div class="actions">
+        <button type="button" class="btn secondary" id="check2">Check this reading</button>
+      </div>
+    </section>
+
+    <p class="footnote">The company, roles, and figures in this exercise are fictional case material.</p>
+  </div>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) { n.className = cls; }
+    if (text !== undefined) { n.textContent = text; }
+    return n;
+  }
+  function byId(id) { return document.getElementById(id); }
+  function opt(value, text) {
+    var o = document.createElement('option');
+    o.value = value;
+    o.textContent = text;
+    return o;
+  }
+  function fmt(n, d) {
+    return Number(n).toLocaleString('en-US', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 });
+  }
+  function result(state, text) { return { state: state, text: text }; }
+  function show(box, r) {
+    box.className = 'fb fb-' + r.state;
+    box.textContent = '';
+    var lead = r.state === 'correct' ? 'Correct.' : (r.state === 'near' ? 'Close.' : 'Not yet.');
+    box.appendChild(el('span', 'lead', lead));
+    box.appendChild(document.createTextNode(' ' + r.text));
+  }
+  function clear(box) { box.className = 'fb'; box.textContent = ''; }
+  function selectOf(id, pairs, label) {
+    var s = document.createElement('select');
+    s.id = id;
+    pairs.forEach(function (p) { s.appendChild(opt(p[0], p[1])); });
+    return s;
+  }
+  function field(id, labelText, control) {
+    var f = el('div', 'field');
+    var l = el('label', '', labelText);
+    l.setAttribute('for', id);
+    f.appendChild(l);
+    f.appendChild(control);
+    return f;
+  }
+  function num(input) {
+    var v = input.value.trim();
+    return v === '' ? NaN : parseFloat(v);
+  }
+
+
+  function cell(k) { return parseInt(document.querySelector('[data-k="' + k + '"]').textContent, 10); }
+  var TP = cell('tp'), FP = cell('fp'), FN = cell('fn'), TN = cell('tn'), ALERTS = cell('alerts'), TOTAL = cell('total');
+  var EVENTS = TP + FN;
+  var PREC = 100 * TP / ALERTS, REC = 100 * TP / EVENTS, ACC = 100 * (TP + TN) / TOTAL, FPR = 100 * FP / (FP + TN);
+  var FLOOR = 100 / 3;
+
+  var SHOWS = [['', 'Choose what it shows'],
+    ['s1', 'Most alerts were not events at suppliers the company uses'],
+    ['s2', 'Too few events for a tight estimate'],
+    ['s3', 'Set almost entirely by quiet weeks, so it says little about alerts'],
+    ['s4', 'The tool catches nearly every event'],
+    ['s5', 'The tool is accurate, so its alerts can be trusted']];
+  var RULE = [['', 'Choose a ruling'], ['proceed', 'Proceed with the purchase'], ['extend', 'Extend the trial unchanged'], ['stop', 'Do not proceed: redesign and re-test before any purchase']];
+
+  var M = [
+    { id: 'prec', name: 'Precision', unit: 'of alerts that were verified events', val: PREC, lo: 6, hi: 8, shows: 's1',
+      okN: function () { return 'Precision is ' + fmt(TP) + ' of ' + fmt(ALERTS) + ', or ' + fmt(PREC, 1) + '%. It divides by the alerts raised.'; },
+      nearN: function (v) {
+        if (Math.abs(v - REC) < 1) { return 'That figure divides by events, not alerts. Precision asks about alerts. First move: count the alerts, then count how many matched a verified event.'; }
+        if (Math.abs(v - 100 * FP / ALERTS) < 1) { return 'That is the share of alerts that matched no event, the opposite of precision. First move: count the alerts that did match.'; }
+        if (Math.abs(v - FPR) < 0.6) { return 'That divides by the quiet weeks, which is the false-positive rate. Precision divides by the alerts. First move: count the alerts, then count how many matched a verified event.'; }
+        return null;
+      },
+      wrongN: 'Criterion: precision is the share of alerts that were verified events. First move: count the alerts, then count how many matched a verified event.',
+      okS: 'Thirteen of fourteen alerts matched no event at a supplier the company uses, so most of what the tool raised was not a disruption to this business.',
+      nearS: 'That statement is true of another figure. Criterion: precision speaks to the alerts. First move: ask what share of the alerts were real.' },
+    { id: 'rec', name: 'Recall', unit: 'of verified events that were alerted', val: REC, lo: 49.5, hi: 50.5, shows: 's2',
+      okN: function () { return 'Recall is ' + fmt(TP) + ' of ' + fmt(EVENTS) + ', or ' + fmt(REC) + '%. It divides by the verified events.'; },
+      nearN: function (v) {
+        if (Math.abs(v - PREC) < 1) { return 'That figure divides by alerts, not events. Recall asks about events. First move: count the verified events, then count how many were alerted.'; }
+        if (v === 100) { return 'That counts only the event the tool caught. There were two verified events, one of them missed. First move: count every verified event, not only the alerted ones.'; }
+        return null;
+      },
+      wrongN: 'Criterion: recall is the share of verified events that were alerted. First move: count every verified event, including any with no alert.',
+      okS: 'There were two verified events. One more or one fewer caught would move recall by fifty points, so the figure is too thin to rely on in either direction.',
+      nearS: 'That statement is true of another figure. Criterion: recall rests on the events, and here there are few of them. First move: count the verified events.' },
+    { id: 'acc', name: 'Accuracy', unit: 'of supplier-weeks the tool got right', val: ACC, lo: 94.5, hi: 95.5, shows: 's3',
+      okN: function () { return 'Accuracy is ' + fmt(TP + TN) + ' of ' + fmt(TOTAL) + ', or ' + fmt(ACC, 1) + '%. A hit counts as right and so does a quiet week left alone.'; },
+      nearN: function (v) {
+        if (Math.abs(v - 100 * (FP + FN) / TOTAL) < 0.5) { return 'That is the share of supplier-weeks the tool got wrong. Accuracy is the share it got right. First move: subtract the wrong weeks from every week watched.'; }
+        if (Math.abs(v - PREC) < 1 || Math.abs(v - REC) < 1) { return 'That answers a different question. Accuracy divides by every supplier-week watched, not by the alerts or the events. First move: add the hit to the quiet weeks and divide by every week watched.'; }
+        return null;
+      },
+      wrongN: 'Criterion: accuracy is the share of all supplier-weeks the tool got right, counting quiet weeks as right. First move: add the hit to the quiet weeks and divide by every week watched.',
+      okS: fmt(TN) + ' of the ' + fmt(TOTAL) + ' weeks were quiet with no alert, so accuracy is nearly all quiet weeks. It says almost nothing about whether the alerts were any good.',
+      nearS: 'That statement is true of another figure. Criterion: accuracy is dominated by whichever outcome is most common. First move: count how many of the weeks had an event of any kind.' }
+  ];
+
+  function buildMeasure(m) {
+    var card = el('article', 'card');
+    card.appendChild(el('h3', '', m.name));
+    var f = el('div', 'fields');
+    var inp = document.createElement('input');
+    inp.type = 'number'; inp.id = m.id; inp.setAttribute('inputmode', 'decimal'); inp.min = '0'; inp.max = '100'; inp.step = 'any';
+    f.appendChild(field(m.id, m.name + ', as a percentage ' + m.unit, inp));
+    var sel = selectOf(m.id + '-shows', SHOWS);
+    f.appendChild(field(m.id + '-shows', 'What ' + m.name.toLowerCase() + ' shows here', sel));
+    card.appendChild(f);
+    var fbN = el('div', 'fb'); fbN.setAttribute('aria-live', 'polite');
+    var fbS = el('div', 'fb'); fbS.setAttribute('aria-live', 'polite');
+    card.appendChild(fbN); card.appendChild(fbS);
+    byId('measures').appendChild(card);
+    var c = { m: m, card: card, inp: inp, sel: sel, fbN: fbN, fbS: fbS };
+    function reset() { clear(fbN); clear(fbS); card.className = 'card'; invalidate(); }
+    inp.addEventListener('input', reset); sel.addEventListener('change', reset);
+    return c;
+  }
+
+  function invalidate() {
+    byId('msg').textContent = ''; byId('msg2').textContent = '';
+    byId('sum').hidden = true; byId('second').hidden = true;
+  }
+
+  function judgeNum(m, v) {
+    if (v >= m.lo && v <= m.hi) { return result('correct', m.okN()); }
+    var n = m.nearN(v);
+    return n ? result('near', n) : result('wrong', m.wrongN);
+  }
+  function judgeShows(m, v) {
+    if (v === m.shows) { return result('correct', m.okS); }
+    if (v === 's1' || v === 's2' || v === 's3') { return result('near', m.nearS); }
+    return result('wrong', 'Criterion: a measure shows only what its numerator and denominator count. First move: count how many of the ' + fmt(TOTAL) + ' weeks had an event of any kind, and ask what that does to a figure that counts quiet weeks as right.');
+  }
+
+  var cards = M.map(buildMeasure);
+  var ruling = byId('ruling');
+  RULE.forEach(function (p) { ruling.appendChild(opt(p[0], p[1])); });
+  ruling.addEventListener('change', function () { clear(byId('ruling-fb')); invalidate(); });
+
+  function judgeRule(v) {
+    if (v === 'stop') { return result('correct', 'Do not proceed at observed precision. ' + fmt(PREC, 1) + '% is below the floor of one alert in three, and the tool missed the one delay that touched an item with two weeks of cover at peak. A re-test would match alerts to events at mapped supplier sites, with the event, the window, and the floor fixed before counting.'); }
+    if (v === 'extend') { return result('near', 'More weeks of the same signal do not raise precision. The signal, the threshold, or the scope has to change before another trial can tell you anything new. First move: ask what would be different in the next trial.'); }
+    return result('wrong', 'Criterion: a tool is adopted only when observed precision clears the floor set before results. First move: set the precision you computed beside one alert in three.');
+  }
+
+  var secondBuilt = false;
+  byId('check').addEventListener('click', function () {
+    byId('msg').textContent = '';
+    var open = [];
+    cards.forEach(function (c) {
+      if (isNaN(num(c.inp))) { open.push(c.m.name + ' figure'); }
+      if (!c.sel.value) { open.push(c.m.name + ' reading'); }
+    });
+    if (!ruling.value) { open.push('the ruling'); }
+    if (open.length) { byId('msg').textContent = 'Finish every item first. Still open: ' + open.join(', ') + '.'; return; }
+    var bad = [];
+    cards.forEach(function (c) {
+      var rn = judgeNum(c.m, num(c.inp)), rs = judgeShows(c.m, c.sel.value);
+      show(c.fbN, rn); show(c.fbS, rs);
+      var worst = (rn.state === 'wrong' || rs.state === 'wrong') ? 'wrong' : ((rn.state === 'near' || rs.state === 'near') ? 'near' : 'correct');
+      c.card.className = 'card is-' + worst;
+      if (worst !== 'correct') { bad.push(c.m.name); }
+    });
+    var rr = judgeRule(ruling.value);
+    show(byId('ruling-fb'), rr); byId('rule-card').className = 'card is-' + rr.state;
+    if (rr.state !== 'correct') { bad.push('the ruling'); }
+    byId('sum').hidden = false;
+    if (!bad.length) {
+      byId('sum-text').textContent = 'The false-positive rate agrees with the rest of the picture: ' + fmt(FP) + ' of ' + fmt(FP + TN) + ' quiet weeks were alerted, or ' + fmt(FPR, 1) + '%. That looks low, and it still swamps the single hit. The headline of ' + fmt(ALERTS) + ' events detected and ' + fmt(ACC) + '% accuracy hid both the miss and the share of alerts that mattered.';
+    } else {
+      byId('sum-text').textContent = 'To revisit: ' + bad.join(', ') + '. The notes under each name the part to change. Change an entry and check again.';
+    }
+    byId('second').hidden = bad.length > 0;
+    if (!bad.length && !secondBuilt) {
+      secondBuilt = true;
+      [['', 'Choose'], ['yes', 'Yes'], ['no', 'No']].forEach(function (p) { byId('f2').appendChild(opt(p[0], p[1])); });
+      ['p2', 'r2'].forEach(function (id) { byId(id).addEventListener('input', function () { clear(byId(id + '-fb')); }); });
+      byId('f2').addEventListener('change', function () { clear(byId('f2-fb')); });
+    }
+  });
+
+  byId('check2').addEventListener('click', function () {
+    byId('msg2').textContent = '';
+    var p = num(byId('p2')), r = num(byId('r2')), f = byId('f2').value;
+    var open = [];
+    if (isNaN(p)) { open.push('precision'); }
+    if (isNaN(r)) { open.push('recall'); }
+    if (!f) { open.push('the floor question'); }
+    if (open.length) { byId('msg2').textContent = 'Finish every item first. Still open: ' + open.join(', ') + '.'; return; }
+    var P2 = 100 * 2 / 3, R2 = 100 * 2 / 5;
+    if (p >= P2 - 1 && p <= P2 + 1) { show(byId('p2-fb'), result('correct', 'Precision is 2 of 3, or ' + fmt(P2, 1) + '%. It divides by the 3 alerts.')); }
+    else if (Math.abs(p - R2) < 1) { show(byId('p2-fb'), result('near', 'That figure divides by events, not alerts. Precision asks about alerts. First move: count the alerts, then count how many matched.')); }
+    else { show(byId('p2-fb'), result('wrong', 'Criterion: precision is the share of alerts that were verified events. First move: count the alerts in the re-test, then count how many matched.')); }
+    if (r >= R2 - 0.5 && r <= R2 + 0.5) { show(byId('r2-fb'), result('correct', 'Recall is 2 of 5, or ' + fmt(R2) + '%. It divides by the 5 verified events, three of which went unalerted.')); }
+    else if (Math.abs(r - P2) < 1) { show(byId('r2-fb'), result('near', 'That figure divides by alerts, not events. Recall asks about events. First move: count every verified event in the window, including those with no alert.')); }
+    else { show(byId('r2-fb'), result('wrong', 'Criterion: recall is the share of verified events that were alerted. First move: count every verified event in the window, including those with no alert.')); }
+    if (f === 'yes') { show(byId('f2-fb'), result('correct', 'Two of three alerts is above one in three, so the re-test clears the floor and the purchase question reopens. Clearing the floor reopens it and does not settle it: five events are too few for a tight recall figure, and the re-test sits on one eight-week window.')); }
+    else { show(byId('f2-fb'), result('near', 'Set the precision you computed beside one alert in three, which is the floor that was fixed before the first trial. First move: compare the two figures directly.')); }
+  });
+})();
+</script>
+</body>
+</html>

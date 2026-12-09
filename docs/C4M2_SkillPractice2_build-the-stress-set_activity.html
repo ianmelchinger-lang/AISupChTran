@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Build the stress set</title>
+<style>
+:root {
+  --navy: #001d6c;
+  --sky: #d0e2ff;
+  --cobalt: #0043c3;
+  --periwinkle: #78a9ff;
+  --mist: #edf5ff;
+  --white: #ffffff;
+  --ok-ink: #0e6027;
+  --ok-bg: #defbe6;
+  --warn-ink: #5f4500;
+  --warn-bg: #fcf4d6;
+  --bad-ink: #a2191f;
+  --bad-bg: #fff1f1;
+  --ink: #001d6c;
+  --page: #edf5ff;
+  --paper: #ffffff;
+  --accent: #0043c3;
+  --accent-soft: #d0e2ff;
+  --rule: #78a9ff;
+  --on-dark: #ffffff;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 17px;
+  line-height: 1.55;
+  font-variant-numeric: tabular-nums;
+}
+
+main { max-width: 760px; margin: 0 auto; padding: 32px 24px 56px; }
+
+.panel {
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  padding: 28px;
+}
+
+.eyebrow {
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+h1, h2, h3 { font-weight: 600; line-height: 1.2; margin: 0 0 14px; }
+h1 { font-size: 30px; }
+h2 { font-size: 22px; margin-top: 8px; }
+h3 { font-size: 17px; margin-bottom: 8px; }
+
+p { margin: 0 0 14px; }
+strong, b { font-weight: 600; }
+.lede { font-size: 18px; }
+
+.terms {
+  margin: 0 0 18px;
+  padding: 14px 16px;
+  background: var(--page);
+  border-left: 4px solid var(--rule);
+  border-radius: 6px;
+  font-size: 15.5px;
+}
+.terms dt { font-weight: 600; margin-top: 8px; }
+.terms dt:first-child { margin-top: 0; }
+.terms dd { margin: 0; }
+
+.tbl { width: 100%; border-collapse: collapse; font-size: 15px; margin: 0 0 18px; }
+.tbl caption { text-align: left; font-weight: 600; padding: 0 0 8px; }
+.tbl th, .tbl td { text-align: left; vertical-align: top; padding: 7px 10px; border-bottom: 1px solid var(--rule); }
+.tbl th {
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--accent);
+  border-bottom: 2px solid var(--accent);
+}
+.tbl td.n, .tbl th.n { text-align: right; }
+
+ul.facts { margin: 0 0 18px; padding-left: 22px; }
+ul.facts li { margin-bottom: 6px; }
+
+.card {
+  border: 1.5px solid var(--rule);
+  border-radius: 10px;
+  padding: 16px;
+  margin-bottom: 14px;
+  background: var(--paper);
+}
+.card.is-correct { border-color: var(--ok-ink); }
+.card.is-near { border-color: var(--warn-ink); }
+.card.is-wrong { border-color: var(--bad-ink); }
+.card .src { margin: 0 0 4px; font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
+.card .say { margin: 0 0 12px; font-size: 17px; }
+.card .note { margin: 0 0 12px; font-size: 15px; }
+
+.fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.field label, .field .label { display: block; margin-bottom: 4px; font-size: 14px; font-weight: 600; }
+
+select, input[type="number"] {
+  width: 100%;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 9px 10px;
+  font: inherit;
+  font-size: 16px;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1.5px solid var(--accent);
+  border-radius: 8px;
+}
+select:focus-visible, input:focus-visible, button:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+legend { padding: 0; font-weight: 600; margin-bottom: 10px; }
+
+.option {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  border: 1.5px solid var(--accent);
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+  background: var(--paper);
+  cursor: pointer;
+}
+.option:hover { background: var(--page); }
+.option.selected { background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
+.option:focus-within { outline: 3px solid var(--accent); outline-offset: 2px; }
+.option input[type="checkbox"], .option input[type="radio"] {
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  margin: 3px 0 0;
+  accent-color: var(--accent);
+}
+.option span { display: block; flex: 1; min-width: 0; }
+fieldset:disabled .option { cursor: default; }
+fieldset:disabled .option:hover { background: var(--paper); }
+fieldset:disabled .option.selected { background: var(--accent-soft); }
+
+.btn {
+  appearance: none;
+  border: 1.5px solid var(--accent);
+  border-radius: 10px;
+  background: var(--accent);
+  color: var(--on-dark);
+  font: inherit;
+  font-weight: 600;
+  min-height: 46px;
+  padding: 10px 22px;
+  cursor: pointer;
+}
+.btn:hover { background: var(--navy); border-color: var(--navy); }
+.btn[disabled] { background: var(--navy); border-color: var(--navy); cursor: default; }
+.btn.secondary { background: var(--paper); color: var(--accent); }
+.btn.secondary:hover { background: var(--accent-soft); color: var(--navy); border-color: var(--navy); }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 16px; }
+
+.msg { min-height: 1.55em; margin: 10px 0 0; color: var(--bad-ink); font-weight: 600; }
+.hint { margin: 12px 0 0; font-size: 15px; }
+
+.fb {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1.5px solid;
+  font-size: 15px;
+}
+.fb:empty { display: none; }
+.fb .lead { font-weight: 600; }
+.fb-correct { background: var(--ok-bg); border-color: var(--ok-ink); }
+.fb-correct .lead { color: var(--ok-ink); }
+.fb-near { background: var(--warn-bg); border-color: var(--warn-ink); }
+.fb-near .lead { color: var(--warn-ink); }
+.fb-wrong { background: var(--bad-bg); border-color: var(--bad-ink); }
+.fb-wrong .lead { color: var(--bad-ink); }
+
+.summary {
+  margin-top: 18px;
+  padding: 16px 18px;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  border-left: 6px solid var(--accent);
+}
+.summary p:last-child { margin-bottom: 0; }
+
+.second { margin-top: 28px; padding-top: 22px; border-top: 2px dashed var(--rule); }
+.section { margin-top: 26px; padding-top: 20px; border-top: 2px solid var(--rule); }
+
+.dark {
+  background: var(--navy);
+  color: var(--on-dark);
+  border-radius: 10px;
+  padding: 20px 22px;
+}
+.dark h2 { color: var(--on-dark); margin-top: 0; }
+.dark p:last-child { margin-bottom: 0; }
+
+.footnote { margin: 22px 0 0; font-size: 14px; }
+
+@media (max-width: 480px) {
+  body { font-size: 16px; }
+  main { padding: 16px 16px 40px; }
+  .panel { padding: 20px 16px; }
+  h1 { font-size: 26px; }
+  .fields { grid-template-columns: 1fr; }
+  .btn { width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+
+.card .reason { margin-top: 12px; }
+.units { font-weight: 400; color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <div class="panel">
+    <p class="eyebrow">Skill practice</p>
+    <h1>Build the stress set</h1>
+    <p class="lede">A scenario earns a place in the set by acting on a named decision. Keep the candidates that change an option or a rule, or that confirm the choice under a condition that matters, then find the delay at which the preferred option stops working.</p>
+
+    <p>You lead supply chain transformation at Sample Enterprise Goods. The planning team has eight candidate scenarios for the aerosol cans that Seasonal &amp; Outdoor needs at peak. The set is meant to stress two decisions: when to buy cans, and how to ration them if they run short.</p>
+
+    <dl class="terms">
+      <dt>Stress set</dt>
+      <dd>The scenarios a decision is tested against, each kept for what it does to that decision.</dd>
+      <dt>Baseline</dt>
+      <dd>The plan’s own case, relabeled as a stated condition with no probability attached.</dd>
+      <dt>Decorative scenario</dt>
+      <dd>A scenario that changes no option, rule, or ranking, however vivid it is.</dd>
+      <dt>Breakpoint</dt>
+      <dd>The value of one assumption at which the preferred option stops being the right choice.</dd>
+    </dl>
+
+    <table class="tbl">
+      <caption>The two decisions</caption>
+      <thead><tr><th scope="col">Decision</th><th scope="col">Who decides</th><th scope="col">Options and today’s practice</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">When to buy cans</th><td>The buyer, with the category manager, packaging</td><td>Pre-build can stock before the season, or buy weekly. Cans are bought weekly today. The criterion is peak service for the Seasonal &amp; Outdoor line.</td></tr>
+        <tr><th scope="row">How to ration cans when they run short</th><td>The S&amp;OP process lead convenes. The key account director and the senior vice president, supply chain, decide.</td><td>The current rule is largest account first. No one has tested it.</td></tr>
+      </tbody>
+    </table>
+
+    <table class="tbl">
+      <caption>What the case records</caption>
+      <thead><tr><th scope="col">Item</th><th scope="col">Record</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Can supplier</th><td>One qualified source. Its capacity is booked a season ahead. Lead time is 12 weeks.</td></tr>
+        <tr><th scope="row">Cover without the can supplier</th><td>2 weeks at peak and 10 weeks off-peak.</td></tr>
+        <tr><th scope="row">Time to recover</th><td>16 weeks.</td></tr>
+        <tr><th scope="row">Revenue at risk</th><td>USD 4.1 million per peak week of full loss.</td></tr>
+        <tr><th scope="row">Recent history</th><td>The can supplier ran a nine-day delay during the risk-sensing trial.</td></tr>
+        <tr><th scope="row">Corrugate</th><td>The three other corrugate suppliers absorb a single loss within a week.</td></tr>
+        <tr><th scope="row">Trigger sprayers</th><td>A different single-source item, bought under its own decision, with five weeks of cover.</td></tr>
+      </tbody>
+    </table>
+
+    <div id="cands"></div>
+
+    <div class="card" id="bp-card">
+      <h3>Breakpoint</h3>
+      <p class="say">How long a delay at peak can weekly buying absorb before it stops being the right choice?</p>
+      <div class="fields">
+        <div class="field">
+          <label for="bp">Delay at peak, in weeks</label>
+          <input type="number" id="bp" inputmode="decimal" min="0" step="any">
+        </div>
+      </div>
+      <div class="fb" id="bp-fb" aria-live="polite"></div>
+    </div>
+
+    <p class="msg" id="msg" role="alert"></p>
+    <div class="actions">
+      <button type="button" class="btn" id="check">Check my set</button>
+    </div>
+    <section id="sum" class="summary" aria-live="polite" hidden>
+      <p id="sum-text"></p>
+    </section>
+
+    <section id="second" class="second" aria-labelledby="second-title" hidden>
+      <h2 id="second-title">Move one assumption</h2>
+      <p>Illustrative, not case data: suppose a change gave the can line five weeks of cover at peak instead of two. Nothing else moves. Read the two delay scenarios and the breakpoint again.</p>
+      <div id="b-cands"></div>
+      <div class="card">
+        <div class="fields">
+          <div class="field">
+            <label for="bp2">Delay at peak, in weeks, that weekly buying can absorb</label>
+            <input type="number" id="bp2" inputmode="decimal" min="0" step="any">
+          </div>
+        </div>
+        <div class="fb" id="bp2-fb" aria-live="polite"></div>
+      </div>
+      <p class="msg" id="msg2" role="alert"></p>
+      <div class="actions">
+        <button type="button" class="btn secondary" id="check2">Check this reading</button>
+      </div>
+    </section>
+
+    <p class="footnote">The company, roles, and figures in this exercise are fictional case material.</p>
+  </div>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) { n.className = cls; }
+    if (text !== undefined) { n.textContent = text; }
+    return n;
+  }
+  function byId(id) { return document.getElementById(id); }
+  function opt(value, text) {
+    var o = document.createElement('option');
+    o.value = value;
+    o.textContent = text;
+    return o;
+  }
+  function fmt(n, d) {
+    return Number(n).toLocaleString('en-US', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 });
+  }
+  function result(state, text) { return { state: state, text: text }; }
+  function show(box, r) {
+    box.className = 'fb fb-' + r.state;
+    box.textContent = '';
+    var lead = r.state === 'correct' ? 'Correct.' : (r.state === 'near' ? 'Close.' : 'Not yet.');
+    box.appendChild(el('span', 'lead', lead));
+    box.appendChild(document.createTextNode(' ' + r.text));
+  }
+  function clear(box) { box.className = 'fb'; box.textContent = ''; }
+  function selectOf(id, pairs, label) {
+    var s = document.createElement('select');
+    s.id = id;
+    pairs.forEach(function (p) { s.appendChild(opt(p[0], p[1])); });
+    return s;
+  }
+  function field(id, labelText, control) {
+    var f = el('div', 'field');
+    var l = el('label', '', labelText);
+    l.setAttribute('for', id);
+    f.appendChild(l);
+    f.appendChild(control);
+    return f;
+  }
+  function num(input) {
+    var v = input.value.trim();
+    return v === '' ? NaN : parseFloat(v);
+  }
+
+
+  var KEEP = [['', 'Choose'], ['keep', 'Keep'], ['drop', 'Drop']];
+  var TESTS = [['', 'Choose what it tests'], ['reverses', 'Reverses the purchase choice'], ['breaks', 'Breaks the allocation rule'], ['confirms', 'Confirms the purchase choice'], ['baseline', 'Baseline']];
+  var REASONS = [['', 'Choose a reason'], ['volume', 'Peak volume cannot be bought weekly'], ['largest', 'The largest account is shorted'], ['cover', 'Cover runs out sooner than two weeks']];
+
+  var KEEP_FIRST = 'Criterion: a candidate stays when it changes an option or a rule, confirms the choice under a condition that matters, or serves as the labeled baseline. First move: ask which of the two decisions it acts on, and at what delay.';
+
+  var C = [
+    { k: 'K1', text: 'The annual plan’s base case: the most likely year, with every supplier delivering.',
+      keep: true, tests: 'baseline',
+      ok: 'Kept as the baseline, relabeled as a stated condition with no probability attached. The plan needs one case to compare the others against, and “most likely” was never estimated.',
+      nearTests: 'Kept rightly. One element is out of place: what it tests. A case with no probability behind it stresses nothing. Ask what role it plays beside the other scenarios.' },
+    { k: 'K2', text: 'A nine-day delay at the can supplier at the start of peak, as happened during the sensing trial.',
+      keep: true, tests: 'confirms',
+      ok: 'Kept to confirm weekly buying. Nine days is a little over one week, inside the two weeks of peak cover, so the choice holds under a condition that has happened.',
+      nearTests: 'Kept rightly. One element is out of place: what it tests. First move: set nine days beside the two weeks of cover at peak, then ask whether the choice holds or flips.' },
+    { k: 'K3', text: 'A four-week delay at the can supplier at the start of peak.',
+      keep: true, tests: 'reverses',
+      ok: 'Kept because it reverses the purchase choice. Four weeks outruns two weeks of peak cover by two weeks, and each uncovered week puts USD 4.1 million at risk on the recorded rate for a full loss. Weekly buying cannot cover that gap.',
+      nearTests: 'Kept rightly. One element is out of place: what it tests. First move: set four weeks beside the two weeks of cover at peak, and ask which option still works.' },
+    { k: 'K4', text: 'A delay at the can supplier at the start of peak, together with a heat-wave lift in sunscreen demand.',
+      keep: true, tests: 'breaks',
+      ok: 'Kept because it breaks the allocation rule. The demand lift makes the shortage larger than the delay alone, so largest account first is asked to ration more than anyone has tested.',
+      nearTests: 'Kept rightly. One element is out of place: what it tests. What the demand lift adds to the delay is a larger shortage. Ask which decision handles a shortage.' },
+    { k: 'K5', text: 'The can supplier confirms only part of the season’s booked capacity.',
+      keep: true, tests: 'reverses', altTests: 'breaks', altReason: 'volume',
+      ok: 'Kept because it reverses the purchase choice. Weekly buying draws on capacity booked a season ahead, so volume that was never confirmed cannot be bought week by week at peak.',
+      okAlt: 'Kept, and the reason holds. Peak volume that was never confirmed cannot be bought weekly, which is also why the purchase choice reverses here. Either reading is sound when it rests on volume.',
+      nearTests: 'Kept rightly. One element is out of place: what it tests. First move: ask what weekly buying draws on, and what is missing when only part of the capacity is confirmed.',
+      nearReason: 'Breaking the allocation rule is a sound reading only when the reason names the volume. First move: ask what is short before any account is rationed, and whether weekly buying could ever supply it.' },
+    { k: 'K6', text: 'Port congestion delays trigger sprayers.',
+      keep: false,
+      ok: 'Dropped. It stresses a different item under a different decision, so it cannot move can purchasing or can allocation, however severe it is.',
+      wrongKeep: 'Criterion: a candidate stays only when it acts on one of the two named decisions. First move: ask which item this condition delays, and whether that item is bought or rationed under these decisions.' },
+    { k: 'K7', text: 'The corrugate supplier becomes insolvent.',
+      keep: false,
+      ok: 'Dropped. The other three corrugate suppliers absorb a single loss within a week, so no option, rule, or ranking changes.',
+      wrongKeep: 'Criterion: a candidate stays only when it changes an option, a rule, or a ranking. First move: read what the case records about the remaining corrugate suppliers, and ask what would change.' },
+    { k: 'K8', text: 'The supply-pressure index reaches a ten-year high.',
+      keep: false,
+      ok: 'Dropped. A signal is not a scenario. The index reports strain across supply chains and states no condition on the can supplier that a decision could be tested against.',
+      wrongKeep: 'A signal is not a scenario. Criterion: a scenario states a condition that can be applied to a decision. First move: ask what the can supplier does, in weeks, if the index is high.' }
+  ];
+
+  function buildCard(container, S, prefix, opts) {
+    var id = prefix + S.k.toLowerCase();
+    var card = el('article', 'card');
+    card.appendChild(el('h3', '', S.k));
+    card.appendChild(el('p', 'say', S.text));
+    var fields = el('div', 'fields');
+    var c = { S: S, card: card, id: id };
+    if (!opts.fixedKeep) {
+      c.keep = selectOf(id + '-keep', KEEP);
+      fields.appendChild(field(id + '-keep', S.k + ': keep or drop', c.keep));
+    }
+    c.tests = selectOf(id + '-tests', TESTS);
+    fields.appendChild(field(id + '-tests', S.k + ': what it tests', c.tests));
+    card.appendChild(fields);
+    if (S.altReason && !opts.fixedKeep) {
+      c.reasonBox = el('div', 'reason');
+      c.reason = selectOf(id + '-reason', REASONS);
+      c.reasonBox.appendChild(field(id + '-reason', S.k + ': reason for that reading', c.reason));
+      c.reasonBox.hidden = true;
+      card.appendChild(c.reasonBox);
+    }
+    c.fb = el('div', 'fb');
+    c.fb.setAttribute('aria-live', 'polite');
+    card.appendChild(c.fb);
+    container.appendChild(card);
+    syncCard(c);
+    function changed() { syncCard(c); resetCard(c, opts.onReset); }
+    if (c.keep) { c.keep.addEventListener('change', changed); }
+    c.tests.addEventListener('change', changed);
+    if (c.reason) { c.reason.addEventListener('change', changed); }
+    return c;
+  }
+
+  function syncCard(c) {
+    if (c.keep) {
+      var dropped = c.keep.value !== 'keep';
+      c.tests.disabled = dropped;
+      if (dropped) { c.tests.value = ''; }
+    }
+    if (c.reasonBox) {
+      var show_ = c.keep.value === 'keep' && c.tests.value === 'breaks';
+      c.reasonBox.hidden = !show_;
+      if (!show_) { c.reason.value = ''; }
+    }
+  }
+
+  function resetCard(c, onReset) {
+    clear(c.fb);
+    c.card.className = 'card';
+    byId('msg').textContent = '';
+    byId('msg2').textContent = '';
+    if (onReset) { onReset(); }
+  }
+
+  function missing(c) {
+    var m = [];
+    if (c.keep && !c.keep.value) { m.push('keep or drop'); return m; }
+    if (c.tests.disabled) { return m; }
+    if (!c.tests.value) { m.push('what it tests'); }
+    if (c.reasonBox && !c.reasonBox.hidden && !c.reason.value) { m.push('the reason'); }
+    return m;
+  }
+
+  function judge(c) {
+    var S = c.S;
+    if (!S.keep) {
+      return c.keep.value === 'drop' ? result('correct', S.ok) : result('wrong', S.wrongKeep);
+    }
+    if (c.keep.value !== 'keep') { return result('wrong', KEEP_FIRST); }
+    var t = c.tests.value;
+    if (t === S.tests) { return result('correct', S.ok); }
+    if (S.altTests && t === S.altTests) {
+      return c.reason.value === S.altReason ? result('correct', S.okAlt) : result('near', S.nearReason);
+    }
+    return result('near', S.nearTests);
+  }
+
+  var cands = [];
+  var box = byId('cands');
+  var invalidate = function () { byId('sum').hidden = true; byId('second').hidden = true; };
+  C.forEach(function (S) { cands.push(buildCard(box, S, 'a', { onReset: invalidate })); });
+  byId('bp').addEventListener('input', function () { clear(byId('bp-fb')); byId('bp-card').className = 'card'; invalidate(); });
+
+  function judgeBreak(v, cover) {
+    if (v === cover) {
+      return result('correct', 'Weekly buying holds to a delay of ' + fmt(cover) + ' weeks at peak and fails beyond it. The breakpoint is the cover the network has at peak, and the scenarios that sit on either side of it are the ones that matter.');
+    }
+    if (cover === 2) {
+      if (v === 10) { return result('near', 'Ten weeks is the off-peak cover. The decision is at peak, when cover is shorter. Which record gives the peak figure?'); }
+      if (v === 16) { return result('near', 'Sixteen weeks is the time to recover, which is how long a loss lasts. It does not say how long cover holds. Criterion: the breakpoint is the delay weekly buying can still absorb. First move: find the cover figure at peak.'); }
+      if (v === 4) { return result('near', 'Four weeks is the delay in one of the candidates, and weekly buying has already failed there. The breakpoint is the edge, not a case beyond it. First move: find the largest delay that peak cover still absorbs.'); }
+      if (v > 0 && v <= 1.5) { return result('near', 'That is about the delay the supplier has already shown, and the choice survived it. The breakpoint is the delay it can no longer absorb. First move: find the cover figure at peak.'); }
+    }
+    if (cover !== 2) { return result('wrong', 'Criterion: the breakpoint is the delay at which weekly buying stops being enough, set by the cover the network has at peak. First move: take the cover now stated for peak and ask what delay it can absorb.'); }
+    return result('wrong', 'Criterion: the breakpoint is the delay at which weekly buying stops being enough, set by the cover the network has at peak. First move: find the cover figure at peak in the case record, then compare it with the delay.');
+  }
+
+  var secondBuilt = false, b = {};
+  byId('check').addEventListener('click', function () {
+    byId('msg').textContent = '';
+    var open = [];
+    cands.forEach(function (c) { var m = missing(c); if (m.length) { open.push(c.S.k + ' (' + m.join(', ') + ')'); } });
+    var bpv = num(byId('bp'));
+    if (isNaN(bpv)) { open.push('the breakpoint'); }
+    if (open.length) { byId('msg').textContent = 'Finish every item first. Still open: ' + open.join('; ') + '.'; return; }
+    var revisit = [];
+    cands.forEach(function (c) {
+      var r = judge(c);
+      show(c.fb, r);
+      c.card.className = 'card is-' + r.state;
+      if (r.state !== 'correct') { revisit.push(c.S.k); }
+    });
+    var br = judgeBreak(bpv, 2);
+    show(byId('bp-fb'), br);
+    byId('bp-card').className = 'card is-' + br.state;
+    if (br.state !== 'correct') { revisit.push('the breakpoint'); }
+    var sum = byId('sum');
+    sum.hidden = false;
+    var kept = C.filter(function (S) { return S.keep; }).length;
+    if (!revisit.length) {
+      byId('sum-text').textContent = 'The set is ' + fmt(kept) + ' kept and ' + fmt(C.length - kept) + ' dropped. Each kept scenario acts on a decision: one baseline, one that confirms weekly buying, two that reverse it, and one that breaks the allocation rule. The three that were dropped could not change either decision.';
+    } else {
+      byId('sum-text').textContent = 'To revisit: ' + revisit.join(', ') + '. The note under each names the part to change. Change a choice and check again.';
+    }
+    byId('second').hidden = revisit.length > 0;
+    if (!revisit.length && !secondBuilt) {
+      secondBuilt = true;
+      var k2 = C[1], k3 = C[2];
+      b.k2 = buildCard(byId('b-cands'), k2, 'b', { fixedKeep: true, onReset: function () { clear(byId('bp2-fb')); } });
+      b.k3 = buildCard(byId('b-cands'), k3, 'b', { fixedKeep: true, onReset: function () { clear(byId('bp2-fb')); } });
+      byId('bp2').addEventListener('input', function () { clear(byId('bp2-fb')); });
+    }
+  });
+
+  var SECOND_OK = {
+    confirms: 'Four weeks now sits inside five weeks of cover, so weekly buying survives it as it survives the nine days. A scenario’s role depends on the decision’s state: the same four weeks that reversed the choice now confirms it.',
+    nine: 'Nine days is still inside the cover and still confirms weekly buying.'
+  };
+
+  byId('check2').addEventListener('click', function () {
+    byId('msg2').textContent = '';
+    var open = [];
+    if (!b.k2.tests.value) { open.push('K2'); }
+    if (!b.k3.tests.value) { open.push('K3'); }
+    var v = num(byId('bp2'));
+    if (isNaN(v)) { open.push('the breakpoint'); }
+    if (open.length) { byId('msg2').textContent = 'Finish every item first. Still open: ' + open.join(', ') + '.'; return; }
+    show(b.k2.fb, b.k2.tests.value === 'confirms' ? result('correct', SECOND_OK.nine) : result('near', 'Kept rightly. One element is out of place: what it tests. A nine-day delay against five weeks of cover is not a delay the choice has to survive by changing.'));
+    b.k2.card.className = 'card is-' + (b.k2.tests.value === 'confirms' ? 'correct' : 'near');
+    show(b.k3.fb, b.k3.tests.value === 'confirms' ? result('correct', SECOND_OK.confirms) : result('near', 'Kept rightly. One element is out of place: what it tests. The four weeks have not changed, and the cover has. First move: set four weeks beside the new cover.'));
+    b.k3.card.className = 'card is-' + (b.k3.tests.value === 'confirms' ? 'correct' : 'near');
+    show(byId('bp2-fb'), judgeBreak(v, 5));
+  });
+})();
+</script>
+</body>
+</html>
